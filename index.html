@@ -1451,17 +1451,7 @@
                   <div class="text-2xl font-bold ${bInfo.color}">${bInfo.text}</div>
                 </div>
               </div>
-
               <div>
-                <label class="block text-xs text-cyan-200 mb-2">ปรับระดับความสว่าง:</label>
-                <div class="grid grid-cols-4 gap-1.5">
-                  ${brightnessLevels.map(lv => `
-                    <button onclick="setLampBrightness('${lamp.lampCode}', '${lv}')"
-                      class="py-1.5 rounded-lg text-xs font-semibold transition ${lamp.brightness === lv ? 'btn-cyber text-white' : 'btn-cyber-outline'}">
-                      ${lv}
-                    </button>
-                  `).join('')}
-                </div>
               </div>
             </div>
           </div>
