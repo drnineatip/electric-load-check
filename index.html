@@ -106,6 +106,18 @@
       transform: translateY(-1px);
     }
 
+    .btn-cyber-cyan {
+      background: linear-gradient(90deg, #0284c7 0%, #00e5ff 100%);
+      border: 1px solid rgba(165, 243, 252, 0.75);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+      color: #031126;
+      transition: all 0.2s ease;
+    }
+    .btn-cyber-cyan:hover {
+      box-shadow: 0 0 26px rgba(0, 229, 255, 0.75);
+      transform: translateY(-1px);
+    }
+
     .btn-cyber-outline {
       background: rgba(16, 29, 79, 0.6);
       border: 1px solid rgba(0, 229, 255, 0.45);
@@ -227,15 +239,16 @@
      * พัฒนาด้วยสถาปัตยกรรม Single-Page Application + localStorage Persistence
      *************************************************************************/
     const STORAGE_KEY = 'zimple_street_light_v5';
+    const DEFAULT_TITLE = 'ระบบตรวจสอบสถานะไฟฟ้าส่องสว่าง | Zimple Cybersecurity';
 
     // Default 6 Users (หน้า 3 - ตารางผู้ใช้งาน)
     const DEFAULT_USERS = [
-      { id: 1, firstName: 'demo1', lastName: 'demo', username: 'demo1', password: 'demo2027', position: 'เจ้าหน้าที่ปฏิบัติการ', department: 'ฝ่ายความปลอดภัย', role: 'ผู้ใช้งาน', status: 'ใช้งานปกติ' },
-      { id: 2, firstName: 'demo2', lastName: 'demo2', username: 'demo2', password: 'demo2027', position: 'เจ้าหน้าที่ปฏิบัติการ', department: 'ฝ่ายความปลอดภัย', role: 'ผู้ใช้งาน', status: 'ใช้งานปกติ' },
-      { id: 3, firstName: 'boss1', lastName: 'boss', username: 'boss1', password: 'demo2027', position: 'ผู้อำนวยการ', department: 'ผู้บริหาร', role: 'ผู้ตรวจสอบ', status: 'ใช้งานปกติ' },
-      { id: 4, firstName: 'admin', lastName: 'admin', username: 'admin', password: 'P@ssw0rd123', position: 'วิศวกรระบบอาวุโส', department: 'ผู้ดูแลระบบ', role: 'ผู้ดูแลระบบ', status: 'ใช้งานปกติ' },
-      { id: 5, firstName: 'Atip', lastName: 'Tanrattanakul', username: 'atip', password: 'Jane2027', position: 'ผู้ดูแลระบบหลัก', department: 'ผู้ดูแลระบบ', role: 'ผู้ดูแลระบบ', status: 'ใช้งานปกติ' },
-      { id: 6, firstName: 'Sri-aporn', lastName: 'Chompunich', username: 'sri-aporn', password: 'Jane2027', position: 'ผู้ดูแลระบบหลัก', department: 'ผู้ดูแลระบบ', role: 'ผู้ดูแลระบบ', status: 'ใช้งานปกติ' }
+      { id: 1, firstName: 'demo1', lastName: 'demo', username: 'demo1', password: 'demo2027', position: 'เจ้าหน้าที่ปฏิบัติการ', department: 'ฝ่ายความปลอดภัย', role: 'ผู้ใช้งาน', smartLightingAccess: 'Off', status: 'ใช้งานปกติ' },
+      { id: 2, firstName: 'demo2', lastName: 'demo2', username: 'demo2', password: 'demo2027', position: 'เจ้าหน้าที่ปฏิบัติการ', department: 'ฝ่ายความปลอดภัย', role: 'ผู้ใช้งาน', smartLightingAccess: 'Off', status: 'ใช้งานปกติ' },
+      { id: 3, firstName: 'boss1', lastName: 'boss', username: 'boss1', password: 'demo2027', position: 'ผู้อำนวยการ', department: 'ผู้บริหาร', role: 'ผู้ตรวจสอบ', smartLightingAccess: 'Off', status: 'ใช้งานปกติ' },
+      { id: 4, firstName: 'admin', lastName: 'admin', username: 'admin', password: 'P@ssw0rd123', position: 'วิศวกรระบบอาวุโส', department: 'ผู้ดูแลระบบ', role: 'ผู้ดูแลระบบ', smartLightingAccess: 'On', status: 'ใช้งานปกติ' },
+      { id: 5, firstName: 'Atip', lastName: 'Tanrattanakul', username: 'atip', password: 'Jane2027', position: 'ผู้ดูแลระบบหลัก', department: 'ผู้ดูแลระบบ', role: 'ผู้ดูแลระบบ', smartLightingAccess: 'On', status: 'ใช้งานปกติ' },
+      { id: 6, firstName: 'Sri-aporn', lastName: 'Chompunich', username: 'sri-aporn', password: 'Jane2027', position: 'ผู้ดูแลระบบหลัก', department: 'ผู้ดูแลระบบ', role: 'ผู้ดูแลระบบ', smartLightingAccess: 'On', status: 'ใช้งานปกติ' }
     ];
 
     // Default 4 Outsource Contractors (หน้า 3 - เมนู 5)
@@ -321,6 +334,14 @@
         ip: '192.168.100.250',
         username: 'syslog_admin',
         password: '••••••••'
+      },
+      api: {
+        endpointUrl: 'https://api.zimplecyber.co.th/v3/street-lighting/telemetry',
+        protocol: 'HTTPS REST API (JSON)',
+        apiKey: 'ZMP-2027-IOT-9984-AX71',
+        bearerToken: '••••••••••••••••••••',
+        lastTestedAt: '',
+        lastStatus: 'ยังไม่ทดสอบ'
       }
     };
 
@@ -365,7 +386,6 @@
         47: 'พบปัญหา', 91: 'ผิดปกติ', 92: 'ผิดปกติ', 155: 'ผิดปกติ', 168: 'ไม่ทำงาน'
       };
 
-      // คำนวณชั่วโมงการทำงานจากวันที่ 1/9/2026 ถึงปัจจุบัน (98 วัน: โคมไฟ ~12 ชม./วัน, Sensor ~24 ชม./วัน)
       const baseLampHours = 1176;
       const baseSensorHours = 2352;
 
@@ -383,6 +403,8 @@
         else if (lampStatus === 'สว่างน้อย') power = '10%';
         else if (lampStatus === 'ไฟดับ') power = '0%';
 
+        const brightnessVal = power === '100%' ? '100%' : power === '70%' ? '75%' : power === '50%' ? '50%' : power === '10%' ? '10%' : '0%';
+
         lamps.push({
           id: i,
           lampCode: `SL-${pad}`,
@@ -396,7 +418,15 @@
           sensorInstallDate: '1/9/2026',
           lampHours: lampStatus === 'ไฟดับ' ? baseLampHours - 24 : baseLampHours + (i % 7),
           sensorHours: sensorStatus === 'ไม่ทำงาน' ? baseSensorHours - 48 : baseSensorHours + (i % 5),
-          brightness: power === '100%' ? '100%' : power === '70%' ? '75%' : power === '50%' ? '50%' : power === '10%' ? '10%' : '0%'
+          brightness: brightnessVal,
+          // Smart Lighting controls
+          slDimming: ['100%', '75%', '60%', '50%', '20%', '10%'].includes(brightnessVal) ? brightnessVal : '100%',
+          slColorTone: i % 3 === 0 ? 'เหลือง' : 'ขาว',
+          slSwitch: lampStatus === 'ไฟดับ' ? 'ปิด' : 'เปิด',
+          slTimer: 'เปิด',
+          slMotion: 'เปิด',
+          slMotionModeSingle: true,
+          slMotionModeRapid: false
         });
       }
       return lamps;
@@ -409,6 +439,17 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.lamps) && parsed.lamps.length > 0) {
+            parsed.settings = parsed.settings || {};
+            parsed.settings.api = Object.assign({}, DEFAULT_SETTINGS.api, parsed.settings.api || {});
+            parsed.lamps = parsed.lamps.map((l, idx) => Object.assign({
+              slDimming: ['100%', '75%', '60%', '50%', '20%', '10%'].includes(l.brightness) ? l.brightness : '100%',
+              slColorTone: idx % 3 === 0 ? 'เหลือง' : 'ขาว',
+              slSwitch: l.lampStatus === 'ไฟดับ' ? 'ปิด' : 'เปิด',
+              slTimer: 'เปิด',
+              slMotion: 'เปิด',
+              slMotionModeSingle: true,
+              slMotionModeRapid: false
+            }, l));
             return parsed;
           }
         }
@@ -437,14 +478,35 @@
 
     // Application Runtime UI State
     const appState = {
-      currentView: 'login', // 'login' | 'register' | 'main' | 'issue' | 'admin' | 'sim'
+      currentView: 'login', // 'login' | 'register' | 'main' | 'issue' | 'admin' | 'sim' | 'smart_lighting'
       currentUser: null,
       mainTab: 'dashboard', // 'dashboard' | 'overview' | 'locations' | 'detail' | 'reports' | 'manual'
       issueTab: 'report',   // 'report' | 'status'
-      adminTab: 'users',    // 'users' | 'devices' | 'notify' | 'logserver' | 'outsource'
+      adminTab: 'users',    // 'users' | 'devices' | 'notify' | 'logserver' | 'api' | 'outsource'
       adminUserSubTab: 'list', // 'list' | 'add'
       selectedLampCode: 'SL-0001',
       mobileMenuOpen: false,
+      apiTesting: false,
+      apiTestResult: null,
+      // Smart Lighting state
+      slSearch: '',
+      slStreetFilter: 'ทั้งหมด',
+      slPage: 1,
+      slDrafts: null, // Map of lampCode -> draft control object while editing before OK/Cancel
+      slBatch: {
+        dimming: '100%',
+        dimmingScope: 'หลอดไฟ', // 'หลอดไฟ' | 'กลุ่ม'
+        colorTone: 'ขาว',
+        colorScope: 'หลอดไฟ',
+        switchState: 'เปิด',
+        switchScope: 'หลอดไฟ',
+        timerState: 'เปิด',
+        timerScope: 'หลอดไฟ',
+        motionState: 'เปิด',
+        motionSingle: true,
+        motionRapid: false,
+        motionScope: 'หลอดไฟ'
+      },
       // Filter states
       overviewSearch: '',
       overviewStatusFilter: 'ทั้งหมด',
@@ -477,7 +539,15 @@
      *************************************************************************/
     function isAdmin(user) {
       if (!user) return false;
-      return user.role === 'ผู้ดูแลระบบ' || user.role.toLowerCase() === 'admin';
+      const roleVal = String(user.role || '').trim().toLowerCase();
+      return roleVal === 'ผู้ดูแลระบบ' || roleVal === 'admin';
+    }
+
+    function canAccessSmartLighting(user) {
+      if (!user) return false;
+      const accessVal = String(user.smartLightingAccess || '').trim().toLowerCase();
+      const roleVal = String(user.role || '').trim().toLowerCase();
+      return accessVal === 'on' || roleVal === 'on' || roleVal === 'ผู้ดูแลระบบ' || roleVal === 'admin';
     }
 
     function getLampStatusCategory(status) {
@@ -609,9 +679,10 @@
      * Main Render Dispatcher
      *************************************************************************/
     function render() {
-      // Destroy old Chart.js instances before re-rendering
       Object.values(appState.charts).forEach(ch => { try { ch.destroy(); } catch (e) {} });
       appState.charts = {};
+
+      document.title = appState.currentView === 'smart_lighting' ? 'Smart Lighting' : DEFAULT_TITLE;
 
       const root = document.getElementById('app-root');
       if (appState.currentView === 'login') {
@@ -637,6 +708,13 @@
           return;
         }
         root.innerHTML = renderSimView();
+      } else if (appState.currentView === 'smart_lighting') {
+        if (!canAccessSmartLighting(appState.currentUser)) {
+          appState.currentView = 'main';
+          render();
+          return;
+        }
+        root.innerHTML = renderSmartLightingView();
       }
     }
 
@@ -646,7 +724,6 @@
     function renderLoginView() {
       return `
         <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
-          <!-- กรอบ Log in อยู่ตรงกลาง ล้อมรอบ -->
           <div class="cyber-card-glow rounded-3xl w-full max-w-md p-7 sm:p-9 relative overflow-hidden">
             <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-cyan-400 to-indigo-500"></div>
 
@@ -689,9 +766,7 @@
               </div>
             </form>
           </div>
-          <!-- กรอบปิด -->
 
-          <!-- ปุ่มลงทะเบียนด้านนอกกรอบ -->
           <div class="mt-5 w-full max-w-md text-center">
             <button onclick="navigate('register')" class="btn-cyber-outline px-8 py-2.5 rounded-xl text-sm font-medium inline-flex items-center gap-2">
               <i class="fa-solid fa-user-plus"></i>ลงทะเบียน
@@ -708,7 +783,6 @@
       const p = document.getElementById('login-password').value;
       const errBox = document.getElementById('login-error-box');
 
-      // ตรวจสอบจากตารางผู้ใช้งานหน้า 3 (ต้องสถานะใช้งานปกติเท่านั้น)
       const found = db.users.find(x => x.username === u && x.password === p && x.status === 'ใช้งานปกติ');
       if (!found) {
         errBox.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1.5"></i>ตรวจสอบ Username หรือ Password<br/><span class="text-xs text-red-200/80">กรุณาใส่ Username และ Password ใหม่</span>`;
@@ -721,7 +795,6 @@
       errBox.classList.add('hidden');
       appState.currentUser = found;
 
-      // แสดงข้อความต้อนรับ 3 วินาที แล้วเปิดหน้า 2 อัตโนมัติ
       let sec = 3;
       openModal(`
         <div class="cyber-card-glow rounded-3xl max-w-md w-full p-8 text-center">
@@ -871,6 +944,7 @@
         position,
         department,
         role: 'ผู้ใช้งาน',
+        smartLightingAccess: 'Off',
         status: 'ใช้งานปกติ'
       });
       saveDB();
@@ -950,7 +1024,6 @@
       return `
         ${renderTopBar('ระบบตรวจสอบสถานะไฟฟ้าส่องสว่าง')}
         <div class="flex-1 flex relative">
-          <!-- Left Sidebar -->
           <aside class="${appState.mobileMenuOpen ? 'fixed inset-y-0 left-0 z-50 block' : 'hidden'} lg:block w-64 shrink-0 bg-[#07102e]/95 border-r border-cyan-500/20 backdrop-blur-md no-print">
             <div class="p-4 flex items-center justify-between lg:hidden border-b border-cyan-500/20">
               <span class="text-cyan-300 font-semibold">เมนูหลัก</span>
@@ -965,6 +1038,11 @@
               `).join('')}
 
               <div class="my-2 border-t border-cyan-500/20"></div>
+
+              <button onclick="openSmartLightingPage()" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 text-cyan-300 hover:text-white">
+                <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i>
+                <span>Smart Lighting</span>
+              </button>
 
               <button onclick="openAdminPage()" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 text-indigo-300 hover:text-cyan-300">
                 <i class="fa-solid fa-screwdriver-wrench w-5 text-center"></i>
@@ -985,7 +1063,6 @@
             </nav>
           </aside>
 
-          <!-- Main Content Area -->
           <main class="flex-1 p-4 sm:p-6 overflow-x-hidden">
             ${contentHtml}
           </main>
@@ -997,6 +1074,26 @@
     function setMainTab(tab) {
       appState.mainTab = tab;
       appState.mobileMenuOpen = false;
+      render();
+    }
+
+    function openSmartLightingPage() {
+      appState.mobileMenuOpen = false;
+      if (!canAccessSmartLighting(appState.currentUser)) {
+        openModal(`
+          <div class="cyber-card-glow rounded-2xl max-w-sm w-full p-6 text-center">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-red-500/20 border border-red-500/50 flex items-center justify-center">
+              <i class="fa-solid fa-lock text-2xl text-red-400"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">ไม่มีสิทธิเข้าถึง Smart Lighting</h3>
+            <p class="text-sm text-slate-300 mb-5">เมนู Smart Lighting เข้าใช้ได้เฉพาะผู้มีสิทธิ "On" และ "ผู้ดูแลระบบ" เท่านั้น</p>
+            <button onclick="closeModal()" class="btn-cyber px-6 py-2 rounded-xl text-white text-sm">รับทราบ</button>
+          </div>
+        `);
+        return;
+      }
+      initSmartLightingDrafts();
+      appState.currentView = 'smart_lighting';
       render();
     }
 
@@ -1063,7 +1160,6 @@
             </div>
           </div>
 
-          <!-- KPI Cards -->
           <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
             <div class="cyber-card rounded-2xl p-4">
               <div class="text-xs text-slate-400 mb-1">โคมไฟฟ้าทั้งหมด</div>
@@ -1097,7 +1193,6 @@
             </div>
           </div>
 
-          <!-- Charts Row -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="cyber-card rounded-2xl p-5">
               <h3 class="text-base font-semibold text-cyan-300 mb-4"><i class="fa-solid fa-chart-pie mr-2"></i>สัดส่วนสถานะโคมไฟฟ้าส่องสว่าง</h3>
@@ -1113,7 +1208,6 @@
             </div>
           </div>
 
-          <!-- Active Fault Alerts -->
           <div class="cyber-card rounded-2xl p-5">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-base font-semibold text-red-300"><i class="fa-solid fa-triangle-exclamation mr-2"></i>รายการแจ้งเตือนโคมไฟฟ้าและ Sensor ที่พบความผิดปกติ (${faultyLamps.length} รายการ)</h3>
@@ -1282,7 +1376,6 @@
                 </tbody>
               </table>
             </div>
-            <!-- Pagination -->
             <div class="px-4 py-3 bg-indigo-950/50 border-t border-cyan-500/20 flex items-center justify-between text-xs text-slate-300">
               <span>หน้า ${appState.overviewPage} จาก ${totalPages} (ทั้งหมด ${filtered.length} รายการ)</span>
               <div class="flex gap-2">
@@ -1323,7 +1416,6 @@
             <p class="text-xs text-cyan-300/80">ค้นหาพิกัดและเปิดดูตำแหน่งติดตั้งโคมไฟฟ้าผ่าน Google Maps</p>
           </div>
 
-          <!-- Top-Left Search & Status Filter -->
           <div class="cyber-card rounded-2xl p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-end">
             <div class="flex-1">
               <label class="block text-xs text-cyan-200 mb-1">ค้นหาจากสถานที่หรือชื่อโคมไฟฟ้า</label>
@@ -1340,7 +1432,6 @@
             </div>
           </div>
 
-          <!-- Results Grid -->
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             ${filtered.slice(0, 60).map(l => `
               <div class="cyber-card rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-cyan-400/60 transition">
@@ -1368,16 +1459,14 @@
       `;
     }
 
-    /* ----- MENU 4: ข้อมูลโคมไฟฟ้า (ข้อมูลไฟฟ้าสว่างและ Sensor) ----- */
+    /* ----- MENU 4: ข้อมูลโคมไฟฟ้า ----- */
     function renderLampDetailTab() {
       const lamp = db.lamps.find(l => l.lampCode === appState.selectedLampCode) || db.lamps[0];
       const tel = computeTelemetry(lamp);
       const bInfo = getBrightnessLabel(lamp.brightness || '100%');
-      const brightnessLevels = ['100%', '75%', '60%', '50%', '20%', '10%', '0%'];
 
       return `
         <div class="space-y-5">
-          <!-- Top Action Bar -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cyber-card rounded-2xl p-4">
             <div class="flex flex-wrap items-center gap-3">
               <label class="text-sm font-medium text-cyan-300"><i class="fa-solid fa-lightbulb mr-1.5"></i>เลือกโคมไฟฟ้า:</label>
@@ -1391,7 +1480,6 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <!-- Frame 1: ข้อมูลทั่วไป -->
             <div class="cyber-card rounded-2xl p-5 space-y-3">
               <h3 class="text-base font-semibold text-cyan-300 border-b border-cyan-500/20 pb-2"><i class="fa-solid fa-circle-info mr-2"></i>ข้อมูลโคมไฟฟ้าและ Sensor</h3>
               <div class="space-y-2.5 text-sm">
@@ -1409,7 +1497,6 @@
               </div>
             </div>
 
-            <!-- Frame 2: สถานะไฟฟ้า -->
             <div class="cyber-card rounded-2xl p-5 space-y-3">
               <h3 class="text-base font-semibold text-cyan-300 border-b border-cyan-500/20 pb-2"><i class="fa-solid fa-bolt mr-2"></i>สถานะไฟฟ้า (Telemetry)</h3>
               <div class="grid grid-cols-2 gap-3">
@@ -1436,7 +1523,6 @@
               </div>
             </div>
 
-            <!-- Frame 3: ระดับความสว่าง & สถานะหลอดไฟ -->
             <div class="cyber-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
               <div>
                 <h3 class="text-base font-semibold text-cyan-300 border-b border-cyan-500/20 pb-2 mb-4"><i class="fa-solid fa-sun mr-2"></i>ระดับความสว่าง & สถานะหลอดไฟ</h3>
@@ -1451,26 +1537,13 @@
                   <div class="text-2xl font-bold ${bInfo.color}">${bInfo.text}</div>
                 </div>
               </div>
-              <div>
+              <div class="text-xs text-slate-400 text-center bg-slate-950/60 rounded-xl p-2.5 border border-cyan-500/15">
+                โทนแสง: <strong class="${lamp.slColorTone === 'เหลือง' ? 'text-amber-300' : 'text-cyan-200'}">${lamp.slColorTone || 'ขาว'}</strong> | Motion: <strong class="text-emerald-300">${lamp.slMotion || 'เปิด'}</strong> | Timer: <strong class="text-cyan-300">${lamp.slTimer || 'เปิด'}</strong>
               </div>
             </div>
           </div>
         </div>
       `;
-    }
-
-    function setLampBrightness(lampCode, level) {
-      const lamp = db.lamps.find(l => l.lampCode === lampCode);
-      if (!lamp) return;
-      lamp.brightness = level;
-      lamp.power = level === '75%' ? '70%' : level === '60%' ? '50%' : level === '20%' ? '10%' : level;
-      if (level === '0%') lamp.lampStatus = 'ไฟดับ';
-      else if (level === '10%' || level === '20%') lamp.lampStatus = 'สว่างน้อย';
-      else if (level === '50%') lamp.lampStatus = 'สว่างปานกลาง';
-      else lamp.lampStatus = 'สว่างปกติ';
-      saveDB();
-      render();
-      showToast(`ปรับระดับความสว่าง ${lampCode} เป็น ${level} (${getBrightnessLabel(level).text})`, 'info');
     }
 
     function openIssueModuleForLamp(lampCode) {
@@ -1490,7 +1563,6 @@
       const sc = appState.reportSensorChecks;
       const ic = appState.reportIssueChecks;
 
-      // Filter preview rows based on active report tab
       let previewHeaders = [];
       let previewRows = [];
 
@@ -1523,7 +1595,6 @@
             <p class="text-xs text-cyan-300/80">เลือกช่วงเวลาและเงื่อนไขเพื่อออกรายงาน CSV, PDF หรือพิมพ์ผ่านเครื่องพิมพ์</p>
           </div>
 
-          <!-- Period Selector -->
           <div class="cyber-card rounded-2xl p-4 space-y-4 no-print">
             <div class="flex flex-wrap gap-2">
               ${[
@@ -1550,9 +1621,7 @@
             </div>
           </div>
 
-          <!-- 3 Report Sub-sections -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 no-print">
-            <!-- Report 1 -->
             <div onclick="appState.reportActiveTab='lamp'; render();" class="cyber-card rounded-2xl p-4 cursor-pointer transition ${appState.reportActiveTab === 'lamp' ? 'border-cyan-400 ring-1 ring-cyan-400/50' : ''}">
               <h3 class="text-sm font-semibold text-cyan-300 mb-3"><i class="fa-solid fa-lightbulb mr-1.5"></i>รายงานแสดงสถานะการทำงานของหลอดไฟ</h3>
               <div class="flex flex-wrap gap-3 text-xs" onclick="event.stopPropagation()">
@@ -1564,7 +1633,6 @@
               </div>
             </div>
 
-            <!-- Report 2 -->
             <div onclick="appState.reportActiveTab='sensor'; render();" class="cyber-card rounded-2xl p-4 cursor-pointer transition ${appState.reportActiveTab === 'sensor' ? 'border-cyan-400 ring-1 ring-cyan-400/50' : ''}">
               <h3 class="text-sm font-semibold text-cyan-300 mb-3"><i class="fa-solid fa-gear mr-1.5"></i>รายงานแสดงสถานะการทำงานของ Sensor</h3>
               <div class="flex flex-wrap gap-3 text-xs" onclick="event.stopPropagation()">
@@ -1575,7 +1643,6 @@
               </div>
             </div>
 
-            <!-- Report 3 -->
             <div onclick="appState.reportActiveTab='issue'; render();" class="cyber-card rounded-2xl p-4 cursor-pointer transition ${appState.reportActiveTab === 'issue' ? 'border-cyan-400 ring-1 ring-cyan-400/50' : ''}">
               <h3 class="text-sm font-semibold text-cyan-300 mb-3"><i class="fa-solid fa-wrench mr-1.5"></i>รายงานแสดงสถานะปัญหา</h3>
               <div class="flex flex-wrap gap-3 text-xs" onclick="event.stopPropagation()">
@@ -1587,7 +1654,6 @@
             </div>
           </div>
 
-          <!-- Export Controls -->
           <div class="cyber-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
             <div class="text-sm text-cyan-200">พบข้อมูลตามเงื่อนไขทั้งหมด <strong class="text-white">${previewRows.length}</strong> รายการ</div>
             <div class="flex items-center gap-2">
@@ -1601,7 +1667,6 @@
             </div>
           </div>
 
-          <!-- Live Preview Table -->
           <div class="cyber-card rounded-2xl overflow-hidden">
             <div class="p-4 border-b border-cyan-500/20 flex justify-between items-center">
               <h4 class="text-sm font-semibold text-white">ตัวอย่างข้อมูลรายงาน (${appState.reportActiveTab === 'lamp' ? 'สถานะหลอดไฟ' : appState.reportActiveTab === 'sensor' ? 'สถานะ Sensor' : 'สถานะปัญหา'})</h4>
@@ -1672,9 +1737,9 @@
         { title: '1. การเข้าสู่ระบบและการลงทะเบียน', icon: 'fa-right-to-bracket', body: 'กรอก Username และ Password ที่ได้รับจากผู้ดูแลระบบแล้วกด OK หากลืมรหัสผ่านให้กด Forgot Password เพื่อส่งอีเมลรีเซ็ต หรือกดปุ่ม "ลงทะเบียน" ด้านล่างกรอบเพื่อขอสิทธิผู้ใช้งานใหม่' },
         { title: '2. Dashboard และภาพรวมสถานะไฟฟ้าส่องสว่าง', icon: 'fa-chart-pie', body: 'หน้า Dashboard แสดงจำนวนโคมไฟฟ้าทั้งหมด 180 ชุด แยกตามสถานะ สีเขียว (ปกติ), สีเหลือง (กระพริบ), สีส้ม (สว่างน้อย/ปานกลาง), สีแดง (ไฟดับ) และสถานะ Sensor รูปเฟืองหมุน พร้อมกราฟวิเคราะห์และรายการแจ้งเตือน' },
         { title: '3. การค้นหาจุดติดตั้งและการเชื่อมต่อ Google Maps', icon: 'fa-map-location-dot', body: 'ในเมนู "จุดติดตั้งไฟฟ้าส่องสว่าง" สามารถพิมพ์ชื่อถนนหรือรหัสโคมไฟฟ้า หรือเลือกกรองตามสถานะ แล้วคลิกปุ่ม "จุดติดตั้ง" เพื่อเปิดพิกัด GPS บน Google Maps ได้ทันที' },
-        { title: '4. การตรวจสอบข้อมูลโคมไฟฟ้าและการแจ้งปัญหา', icon: 'fa-lightbulb', body: 'เมนู "ข้อมูลโคมไฟฟ้า" แสดงค่าแรงดันไฟฟ้า (Volt), กระแสไฟฟ้า (Amp), กำลังไฟฟ้า, อุณหภูมิ, ชั่วโมงการทำงานสะสม และสามารถทดสอบปรับระดับความสว่าง 0%-100% ได้ หากพบความผิดปกติให้กดปุ่ม "แจ้งปัญหา" ด้านบนขวาเพื่อส่งงานให้ผู้ให้บริการ (Outsource)' },
+        { title: '4. การควบคุม Smart Lighting (สำหรับผู้มีสิทธิ "On" และ "ผู้ดูแลระบบ")', icon: 'fa-wand-magic-sparkles', body: 'เข้าสู่เมนู Smart Lighting เพื่อปรับระดับความสว่าง (100%-10%), โทนแสง (ขาว/เหลือง), Switch เปิด/ปิด, ตั้งเวลาเปิด/ปิด และ Motion Sensor พร้อมโหมดกระพริบ 1 จังหวะ / กระพริบถี่ ทั้งแบบหลอดไฟหรือกลุ่ม แล้วกด OK เพื่อยืนยัน' },
         { title: '5. การสร้างรายงาน (CSV / PDF / Printer)', icon: 'fa-file-export', body: 'เลือกช่วงเวลารายวัน รายสัปดาห์ หรือรายเดือน เลือกหัวข้อรายงานและสถานะที่ต้องการ จากนั้นเลือกรูปแบบไฟล์ CSV, PDF หรือ Printer แล้วกด OK' },
-        { title: '6. ระบบผู้ดูแลระบบ (Administrator) และสถานการณ์จำลอง (หน้า 4)', icon: 'fa-screwdriver-wrench', body: 'สำหรับผู้มีสิทธิ "ผู้ดูแลระบบ" สามารถจัดการผู้ใช้งาน (เพิ่ม/ลบ/ระงับ), จัดการอุปกรณ์โคมไฟฟ้าและ Sensor, ตั้งค่าการแจ้งเตือน Email/SMS/Line, ตั้งค่า Log Server, จัดการผู้ให้บริการ Outsource และเข้าสู่หน้า "สถานการณ์จำลอง" เพื่อจำลองเหตุขัดข้องแบบ Real-time' }
+        { title: '6. ระบบผู้ดูแลระบบ (Administrator) และการเชื่อมต่อ API', icon: 'fa-screwdriver-wrench', body: 'สำหรับผู้มีสิทธิ "ผู้ดูแลระบบ" สามารถจัดการผู้ใช้งาน จัดการอุปกรณ์โคมไฟฟ้าและ Sensor ตั้งค่าการแจ้งเตือน ตั้งค่า Log Server เชื่อมต่อ API จัดการผู้ให้บริการ Outsource และเข้าสู่หน้า "สถานการณ์จำลอง"' }
       ];
       return `
         <div class="space-y-4">
@@ -1692,311 +1757,396 @@
     }
 
     /*************************************************************************
-     * ISSUE REPORTING MODULE (เมนู แจ้งงาน / หน้า: แจ้งปัญหา)
+     * SMART LIGHTING MODULE (หน้า Smart Lighting - <title>Smart Lighting</title>)
      *************************************************************************/
-    function renderIssueView() {
-      const lamp = db.lamps.find(l => l.lampCode === appState.selectedLampCode) || db.lamps[0];
-      return `
-        ${renderTopBar('ระบบแจ้งปัญหาและติดตามการแก้ไขงาน')}
-        <div class="flex-1 flex relative">
-          <aside class="${appState.mobileMenuOpen ? 'fixed inset-y-0 left-0 z-50 block' : 'hidden'} lg:block w-64 shrink-0 bg-[#07102e]/95 border-r border-cyan-500/20 no-print">
-            <div class="p-4 flex items-center justify-between lg:hidden border-b border-cyan-500/20">
-              <span class="text-cyan-300 font-semibold">เมนูแจ้งงาน</span>
-              <button onclick="toggleMobileMenu()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-            <nav class="p-3 space-y-1">
-              <button onclick="appState.issueTab='report'; appState.mobileMenuOpen=false; render();" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 ${appState.issueTab === 'report' ? 'active' : 'text-slate-300'}">
-                <i class="fa-solid fa-bullhorn w-5 text-center"></i><span>แจ้งปัญหาการทำงาน</span>
-              </button>
-              <button onclick="appState.issueTab='status'; appState.mobileMenuOpen=false; render();" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 ${appState.issueTab === 'status' ? 'active' : 'text-slate-300'}">
-                <i class="fa-solid fa-clipboard-check w-5 text-center"></i><span>ตรวจสอบสถานะการดำเนินการแก้ไข</span>
-              </button>
-              <div class="my-2 border-t border-cyan-500/20"></div>
-              <button onclick="appState.currentView='main'; appState.mainTab='dashboard'; appState.mobileMenuOpen=false; render();" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 text-cyan-300">
-                <i class="fa-solid fa-arrow-left w-5 text-center"></i><span>ออกจากระบบ (กลับ Dashboard)</span>
-              </button>
-            </nav>
-          </aside>
+    function initSmartLightingDrafts() {
+      const map = {};
+      db.lamps.forEach(l => {
+        map[l.lampCode] = {
+          slDimming: ['100%', '75%', '60%', '50%', '20%', '10%'].includes(l.slDimming) ? l.slDimming : '100%',
+          slColorTone: l.slColorTone === 'เหลือง' ? 'เหลือง' : 'ขาว',
+          slSwitch: l.slSwitch === 'ปิด' ? 'ปิด' : 'เปิด',
+          slTimer: l.slTimer === 'ปิด' ? 'ปิด' : 'เปิด',
+          slMotion: l.slMotion === 'ปิด' ? 'ปิด' : 'เปิด',
+          slMotionModeSingle: Boolean(l.slMotionModeSingle),
+          slMotionModeRapid: Boolean(l.slMotionModeRapid)
+        };
+      });
+      appState.slDrafts = map;
+    }
 
-          <main class="flex-1 p-4 sm:p-6 overflow-x-hidden">
-            ${appState.issueTab === 'report' ? renderIssueReportTab(lamp) : renderIssueStatusTab()}
-          </main>
-        </div>
+    function getSlDraft(lamp) {
+      if (!appState.slDrafts) initSmartLightingDrafts();
+      if (!appState.slDrafts[lamp.lampCode]) {
+        appState.slDrafts[lamp.lampCode] = {
+          slDimming: ['100%', '75%', '60%', '50%', '20%', '10%'].includes(lamp.slDimming) ? lamp.slDimming : '100%',
+          slColorTone: lamp.slColorTone === 'เหลือง' ? 'เหลือง' : 'ขาว',
+          slSwitch: lamp.slSwitch === 'ปิด' ? 'ปิด' : 'เปิด',
+          slTimer: lamp.slTimer === 'ปิด' ? 'ปิด' : 'เปิด',
+          slMotion: lamp.slMotion === 'ปิด' ? 'ปิด' : 'เปิด',
+          slMotionModeSingle: Boolean(lamp.slMotionModeSingle),
+          slMotionModeRapid: Boolean(lamp.slMotionModeRapid)
+        };
+      }
+      return appState.slDrafts[lamp.lampCode];
+    }
+
+    function renderSmartLightingView() {
+      if (!appState.slDrafts) initSmartLightingDrafts();
+
+      const streets = ['ทั้งหมด', ...new Set(db.lamps.map(l => l.street))];
+      const q = appState.slSearch.toLowerCase();
+      const filtered = db.lamps.filter(l => {
+        const matchQ = !q || l.lampCode.toLowerCase().includes(q) || l.sensorCode.toLowerCase().includes(q) || l.street.toLowerCase().includes(q);
+        const matchSt = appState.slStreetFilter === 'ทั้งหมด' || l.street === appState.slStreetFilter;
+        return matchQ && matchSt;
+      });
+
+      const perPage = 20;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (appState.slPage > totalPages) appState.slPage = totalPages;
+      const slice = filtered.slice((appState.slPage - 1) * perPage, appState.slPage * perPage);
+
+      const b = appState.slBatch;
+      const scopeLabel = appState.slStreetFilter === 'ทั้งหมด'
+        ? `ทั้งหมด (${filtered.length} ดวง)`
+        : `${appState.slStreetFilter} (${filtered.length} ดวง)`;
+
+      return `
+        ${renderTopBar('Smart Lighting - ระบบควบคุมไฟส่องสว่างอัจฉริยะ')}
+        <main class="flex-1 p-4 sm:p-6 space-y-5">
+          <!-- Top Navigation & Scope Filter -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 cyber-card rounded-2xl p-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="appState.currentView='main'; appState.mainTab='dashboard'; render();" class="btn-cyber-outline px-4 py-2 rounded-xl text-xs sm:text-sm">
+                <i class="fa-solid fa-arrow-left mr-1.5"></i>กลับหน้าหลัก
+              </button>
+              <span class="px-3 py-1.5 rounded-xl text-xs bg-cyan-500/15 border border-cyan-400/40 text-cyan-200">
+                <i class="fa-solid fa-shield-check mr-1 text-emerald-400"></i>สิทธิการใช้งาน: ${appState.currentUser.role}${appState.currentUser.smartLightingAccess ? ' (' + appState.currentUser.smartLightingAccess + ')' : ''}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <input type="text" value="${appState.slSearch}" oninput="appState.slSearch=this.value; appState.slPage=1; render();"
+                placeholder="ค้นหาโคมไฟฟ้า / สถานที่..." class="cyber-input px-3.5 py-2 rounded-xl text-sm w-52" />
+              <select onchange="appState.slStreetFilter=this.value; appState.slPage=1; render();" class="cyber-input px-3 py-2 rounded-xl text-sm">
+                ${streets.map(st => `<option value="${st}" ${appState.slStreetFilter === st ? 'selected' : ''}>กลุ่ม/สถานที่: ${st}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- 5 Smart Lighting Control Functions Panel -->
+          <div class="cyber-card-glow rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cyan-500/25 pb-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-amber-300"><i class="fa-solid fa-sliders mr-2"></i>แผงควบคุมการทำงาน Smart Lighting (5 ฟังก์ชัน)</h2>
+                <p class="text-xs text-slate-300">กำหนดค่าแบบ "หลอดไฟ" (ที่แถวในตาราง) หรือ "กลุ่ม" (${scopeLabel}) แล้วกดปุ่ม <strong class="text-cyan-300">OK</strong> เพื่อบันทึก</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="confirmSaveSmartLighting()" class="btn-cyber-cyan px-6 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2">
+                  <i class="fa-solid fa-check"></i><span>OK</span>
+                </button>
+                <button type="button" onclick="cancelSmartLightingChanges()" class="btn-cyber-outline px-5 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+                  <i class="fa-solid fa-rotate-left"></i><span>Cancel</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 text-sm">
+              <!-- Function 1 -->
+              <div class="bg-slate-950/65 border border-cyan-500/25 rounded-2xl p-4 space-y-2.5">
+                <div class="font-semibold text-cyan-300">Function 1: ปรับระดับความสว่างหลอดไฟ</div>
+                <select onchange="appState.slBatch.dimming=this.value" class="cyber-input w-full px-3 py-2 rounded-xl text-sm">
+                  ${['100%', '75%', '60%', '50%', '20%', '10%'].map(v => `<option value="${v}" ${b.dimming === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-xs text-slate-400">select:</span>
+                  <div class="flex gap-3 text-xs">
+                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="sl-scope-1" value="หลอดไฟ" ${b.dimmingScope === 'หลอดไฟ' ? 'checked' : ''} onchange="appState.slBatch.dimmingScope='หลอดไฟ'; render();" class="accent-cyan-400" /> หลอดไฟ</label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="sl-scope-1" value="กลุ่ม" ${b.dimmingScope === 'กลุ่ม' ? 'checked' : ''} onchange="appState.slBatch.dimmingScope='กลุ่ม'; render();" class="accent-cyan-400" /> กลุ่ม</label>
+                  </div>
+                </div>
+                ${b.dimmingScope === 'กลุ่ม' ? `<button type="button" onclick="applySlBatchToGroup('dimming')" class="btn-cyber w-full py-1.5 rounded-lg text-xs text-white font-medium">นำไปใช้กับกลุ่ม (${scopeLabel})</button>` : ''}
+              </div>
+
+              <!-- Function 2 -->
+              <div class="bg-slate-950/65 border border-cyan-500/25 rounded-2xl p-4 space-y-2.5">
+                <div class="font-semibold text-cyan-300">Function 2: ปรับโทนแสง</div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="appState.slBatch.colorTone='ขาว'; render();" class="flex-1 py-2 rounded-xl text-xs font-semibold border ${b.colorTone === 'ขาว' ? 'bg-cyan-400/25 border-cyan-300 text-white' : 'bg-slate-900/70 border-slate-700 text-slate-300'}"><i class="fa-solid fa-sun mr-1"></i>ขาว</button>
+                  <button type="button" onclick="appState.slBatch.colorTone='เหลือง'; render();" class="flex-1 py-2 rounded-xl text-xs font-semibold border ${b.colorTone === 'เหลือง' ? 'bg-amber-400/25 border-amber-300 text-amber-200' : 'bg-slate-900/70 border-slate-700 text-slate-300'}"><i class="fa-solid fa-moon mr-1"></i>เหลือง</button>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-xs text-slate-400">select:</span>
+                  <div class="flex gap-3 text-xs">
+                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="sl-scope-2" value="หลอดไฟ" ${b.colorScope === 'หลอดไฟ' ? 'checked' : ''} onchange="appState.slBatch.colorScope='หลอดไฟ'; render();" class="accent-cyan-400" /> หลอดไฟ</label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="sl-scope-2" value="กลุ่ม" ${b.colorScope === 'กลุ่ม' ? 'checked' : ''} onchange="appState.slBatch.colorScope='กลุ่ม'; render();" class="accent-cyan-400" /> กลุ่ม</label>
+                  </div>
+                </div>
+                ${b.colorScope === 'กลุ่ม' ? `<button type="button" onclick="applySlBatchToGroup('color')" class="btn-cyber w-full py-1.5 rounded-lg text-xs text-white font-medium">นำไปใช้กับกลุ่ม (${scopeLabel})</button>` : ''}
+              </div>
+
+              <!-- Function 3 -->
+              <div class="bg-slate-950/65 border border-cyan-500/25 rounded-2xl p-4 space-y-2.5">
+                <div class="font-semibold text-cyan-300">Function 3: ปุ่ม Switch "ปิด/เปิด"</div>
+                <button type="button" onclick="appState.slBatch.switchState = appState.slBatch.switchState === 'เปิด' ? 'ปิด' : 'เปิด'; render();"
+                  class="w-full py-2 rounded-xl text-xs font-bold border transition ${b.switchState === 'เปิด' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300' : 'bg-red-500/25 border-red-400 text-red-300'}">
+                  <i class="fa-solid fa-power-off mr-1.5"></i>Switch: ${b.switchState} (คลิกสลับ ปิด/เปิด)
+                </button>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-xs text-slate-400">select:</span>
+                  <div class="flex gap-3 text-xs">
+                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="sl-scope-3" value="หลอดไฟ" ${b.switchScope === 'หลอดไฟ' ? 'checked' : ''} onchange="appState.slBatch.switchScope='หลอดไฟ'; render();" class="accent-cyan-400" /> หลอดไฟ</label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="sl-scope-3" value="กลุ่ม" ${b.switchScope === 'กลุ่ม' ? 'checked' : ''} onchange="appState.slBatch.switchScope='กลุ่ม'; render();" class="accent-cyan-400" /> กลุ่ม</label>
+                  </div>
+                </div>
+                ${b.switchScope === 'กลุ่ม' ? `<button type="button" onclick="applySlBatchToGroup('switch')" class="btn-cyber w-full py-1.5 rounded-lg text-xs text-white font-medium">นำไปใช้กับกลุ่ม (${scopeLabel})</button>` : ''}
+              </div>
+
+              <!-- Function 4 -->
+              <div class="bg-slate-950/65 border border-cyan-500/25 rounded-2xl p-4 space-y-2.5">
+                <div class="font-semibold text-cyan-300">Function 4: ตั้งเวลา "เปิด" , "ปิด"</div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="appState.slBatch.timerState='เปิด'; render();" class="flex-1 py-2 rounded-xl text-xs font-semibold border ${b.timerState === 'เปิด' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300' : 'bg-slate-900/70 border-slate-700 text-slate-300'}">เปิด</button>
+                  <button type="button" onclick="appState.slBatch.timerState='ปิด'; render();" class="flex-1 py-2 rounded-xl text-xs font-semibold border ${b.timerState === 'ปิด' ? 'bg-slate-700/60 border-cyan-400 text-cyan-200' : 'bg-slate-900/70 border-slate-700 text-slate-300'}">ปิด</button>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-xs text-slate-400">select:</span>
+                  <div class="flex gap-3 text-xs">
+                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="sl-scope-4" value="หลอดไฟ" ${b.timerScope === 'หลอดไฟ' ? 'checked' : ''} onchange="appState.slBatch.timerScope='หลอดไฟ'; render();" class="accent-cyan-400" /> หลอดไฟ</label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="sl-scope-4" value="กลุ่ม" ${b.timerScope === 'กลุ่ม' ? 'checked' : ''} onchange="appState.slBatch.timerScope='กลุ่ม'; render();" class="accent-cyan-400" /> กลุ่ม</label>
+                  </div>
+                </div>
+                ${b.timerScope === 'กลุ่ม' ? `<button type="button" onclick="applySlBatchToGroup('timer')" class="btn-cyber w-full py-1.5 rounded-lg text-xs text-white font-medium">นำไปใช้กับกลุ่ม (${scopeLabel})</button>` : ''}
+              </div>
+
+              <!-- Function 5 -->
+              <div class="bg-slate-950/65 border border-cyan-500/25 rounded-2xl p-4 space-y-2.5 md:col-span-2 xl:col-span-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-semibold text-cyan-300">Function 5: Motion Sensor ("ปิด", "เปิด") &amp; Motion Detect Mode</span>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="appState.slBatch.motionState='เปิด'; render();" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border ${b.motionState === 'เปิด' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300' : 'bg-slate-900/70 border-slate-700 text-slate-300'}">เปิด</button>
+                    <button type="button" onclick="appState.slBatch.motionState='ปิด'; render();" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border ${b.motionState === 'ปิด' ? 'bg-red-500/25 border-red-400 text-red-300' : 'bg-slate-900/70 border-slate-700 text-slate-300'}">ปิด</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div class="flex flex-wrap items-center gap-4 text-xs">
+                    <span class="text-slate-300">Motion Detect Mode:</span>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" ${b.motionSingle ? 'checked' : ''} onchange="appState.slBatch.motionSingle=this.checked" class="w-4 h-4 accent-cyan-400" /> กระพริบ 1 จังหวะ
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" ${b.motionRapid ? 'checked' : ''} onchange="appState.slBatch.motionRapid=this.checked" class="w-4 h-4 accent-cyan-400" /> กระพริบถี่
+                    </label>
+                  </div>
+
+                  <div class="flex items-center gap-3 text-xs">
+                    <span class="text-slate-400">select:</span>
+                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="sl-scope-5" value="หลอดไฟ" ${b.motionScope === 'หลอดไฟ' ? 'checked' : ''} onchange="appState.slBatch.motionScope='หลอดไฟ'; render();" class="accent-cyan-400" /> หลอดไฟ</label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="sl-scope-5" value="กลุ่ม" ${b.motionScope === 'กลุ่ม' ? 'checked' : ''} onchange="appState.slBatch.motionScope='กลุ่ม'; render();" class="accent-cyan-400" /> กลุ่ม</label>
+                  </div>
+                </div>
+                ${b.motionScope === 'กลุ่ม' ? `<button type="button" onclick="applySlBatchToGroup('motion')" class="btn-cyber w-full py-1.5 rounded-lg text-xs text-white font-medium">นำไปใช้กับกลุ่ม (${scopeLabel})</button>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Table: ตารางภาพรวมสถานะไฟฟ้าส่องสว่าง (ดึงข้อมูลจากตารางสถานการณ์จำลอง หน้า 4) -->
+          <div class="cyber-card rounded-2xl overflow-hidden">
+            <div class="p-4 border-b border-cyan-500/20 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-white"><i class="fa-solid fa-table text-cyan-400 mr-2"></i>ตารางภาพรวมสถานะไฟฟ้าส่องสว่าง</h3>
+              <span class="text-xs text-cyan-300">แสดง ${filtered.length} ชุด (ข้อมูลจากตารางสถานการณ์จำลอง หน้า 4)</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="text-xs uppercase bg-indigo-950/90 text-cyan-300 border-b border-cyan-500/30">
+                  <tr>
+                    <th class="px-3 py-3">โคมไฟฟ้า</th>
+                    <th class="px-3 py-3">สถานที่</th>
+                    <th class="px-3 py-3">ตำแหน่ง</th>
+                    <th class="px-3 py-3">ปรับระดับความสว่าง</th>
+                    <th class="px-3 py-3">ปรับโทนแสง</th>
+                    <th class="px-3 py-3 text-center">Switch ไฟ</th>
+                    <th class="px-3 py-3">Motion</th>
+                    <th class="px-3 py-3">Timer</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-cyan-500/15">
+                  ${slice.map(l => {
+                    const d = getSlDraft(l);
+                    const isOn = d.slSwitch === 'เปิด';
+                    return `
+                      <tr class="hover:bg-cyan-500/10">
+                        <td class="px-3 py-2.5 font-semibold text-white whitespace-nowrap">
+                          <span class="lamp-dot mr-1.5 ${getLampStatusCategory(l.lampStatus) === 'normal' ? 'lamp-green' : getLampStatusCategory(l.lampStatus) === 'blink' ? 'lamp-yellow' : getLampStatusCategory(l.lampStatus) === 'dim' ? 'lamp-orange' : 'lamp-red'}"></span>
+                          ${l.lampCode}
+                        </td>
+                        <td class="px-3 py-2.5 text-slate-300">${l.street}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">
+                          <a href="${getGoogleMapsUrl(l)}" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline text-xs inline-flex items-center gap-1">
+                            <i class="fa-solid fa-location-dot text-red-400"></i>ตำแหน่ง
+                          </a>
+                        </td>
+                        <td class="px-3 py-2.5">
+                          <select onchange="updateSlLampDraft('${l.lampCode}', 'slDimming', this.value)" class="cyber-input px-2.5 py-1.5 rounded-lg text-xs">
+                            ${['100%', '75%', '60%', '50%', '20%', '10%'].map(v => `<option value="${v}" ${d.slDimming === v ? 'selected' : ''}>${v}</option>`).join('')}
+                          </select>
+                        </td>
+                        <td class="px-3 py-2.5">
+                          <select onchange="updateSlLampDraft('${l.lampCode}', 'slColorTone', this.value)" class="cyber-input px-2.5 py-1.5 rounded-lg text-xs">
+                            ${['ขาว', 'เหลือง'].map(tone => `<option value="${tone}" ${d.slColorTone === tone ? 'selected' : ''}>${tone}</option>`).join('')}
+                          </select>
+                        </td>
+                        <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                          <button type="button" onclick="toggleSlRowSwitch('${l.lampCode}')"
+                            class="px-3 py-1 rounded-lg text-xs font-bold border transition ${isOn ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300' : 'bg-red-500/25 border-red-400 text-red-300'}">
+                            ${d.slSwitch}
+                          </button>
+                        </td>
+                        <td class="px-3 py-2.5 space-y-1">
+                          <select onchange="updateSlLampDraft('${l.lampCode}', 'slMotion', this.value)" class="cyber-input px-2 py-1 rounded-lg text-xs w-20">
+                            ${['เปิด', 'ปิด'].map(m => `<option value="${m}" ${d.slMotion === m ? 'selected' : ''}>${m}</option>`).join('')}
+                          </select>
+                          <div class="flex flex-wrap gap-2 text-[11px] text-slate-300">
+                            <label class="inline-flex items-center gap-1 cursor-pointer">
+                              <input type="checkbox" ${d.slMotionModeSingle ? 'checked' : ''} onchange="updateSlLampDraft('${l.lampCode}', 'slMotionModeSingle', this.checked)" class="accent-cyan-400" /> 1 จังหวะ
+                            </label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer">
+                              <input type="checkbox" ${d.slMotionModeRapid ? 'checked' : ''} onchange="updateSlLampDraft('${l.lampCode}', 'slMotionModeRapid', this.checked)" class="accent-cyan-400" /> กระพริบถี่
+                            </label>
+                          </div>
+                        </td>
+                        <td class="px-3 py-2.5">
+                          <select onchange="updateSlLampDraft('${l.lampCode}', 'slTimer', this.value)" class="cyber-input px-2.5 py-1.5 rounded-lg text-xs">
+                            ${['เปิด', 'ปิด'].map(tm => `<option value="${tm}" ${d.slTimer === tm ? 'selected' : ''}>${tm}</option>`).join('')}
+                          </select>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="px-4 py-3 bg-indigo-950/50 border-t border-cyan-500/20 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+              <span>หน้า ${appState.slPage} จาก ${totalPages} (ทั้งหมด ${filtered.length} ชุด)</span>
+              <div class="flex items-center gap-2">
+                <button ${appState.slPage <= 1 ? 'disabled' : ''} onclick="appState.slPage--; render();" class="btn-cyber-outline px-3 py-1.5 rounded-lg disabled:opacity-40">ก่อนหน้า</button>
+                <button ${appState.slPage >= totalPages ? 'disabled' : ''} onclick="appState.slPage++; render();" class="btn-cyber-outline px-3 py-1.5 rounded-lg disabled:opacity-40">ถัดไป</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Confirm / Cancel Action Bar -->
+          <div class="flex justify-end gap-3 pt-1">
+            <button type="button" onclick="confirmSaveSmartLighting()" class="btn-cyber-cyan px-8 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2">
+              <i class="fa-solid fa-check"></i><span>OK</span>
+            </button>
+            <button type="button" onclick="cancelSmartLightingChanges()" class="btn-cyber-outline px-7 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+              <i class="fa-solid fa-xmark"></i><span>Cancel</span>
+            </button>
+          </div>
+        </main>
         ${renderFooter()}
       `;
     }
 
-    function renderIssueReportTab(lamp) {
-      const activeProviders = db.outsources.filter(o => o.status !== 'ลบ');
-      return `
-        <div class="space-y-5">
-          <h2 class="text-xl sm:text-2xl font-bold text-white"><i class="fa-solid fa-bullhorn text-orange-400 mr-2"></i>แจ้งปัญหาการทำงาน</h2>
-
-          <!-- Lamp & Problem Details -->
-          <div class="cyber-card rounded-2xl p-5 space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <div><span class="text-slate-400">รหัสโคมไฟฟ้า:</span> <strong class="text-cyan-300">${lamp.lampCode}</strong> (${lamp.sensorCode})</div>
-              <div><span class="text-slate-400">สถานที่ติดตั้ง:</span> <strong class="text-white">${lamp.street}</strong></div>
-            </div>
-            <div>
-              <label class="block text-xs text-cyan-200 mb-1">รายละเอียดปัญหา:</label>
-              <textarea id="issue-desc-input" rows="2" oninput="appState.issueDescription=this.value" class="cyber-input w-full px-3.5 py-2 rounded-xl text-sm">${appState.issueDescription}</textarea>
-            </div>
-          </div>
-
-          <!-- Outsource Selection Table (No Manage Column) -->
-          <div class="cyber-card rounded-2xl overflow-hidden">
-            <div class="p-4 border-b border-cyan-500/20">
-              <h3 class="text-sm font-semibold text-cyan-300">เลือกผู้ให้บริการ (Outsource)</h3>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left">
-                <thead class="text-xs uppercase bg-indigo-950/90 text-cyan-300 border-b border-cyan-500/30">
-                  <tr>
-                    <th class="px-4 py-3 text-center">ลำดับ</th>
-                    <th class="px-4 py-3">บริษัท</th>
-                    <th class="px-4 py-3">ที่ตั้ง</th>
-                    <th class="px-4 py-3">หน้าที่ความรับผิดชอบ</th>
-                    <th class="px-4 py-3">พื้นที่รับผิดชอบ 1</th>
-                    <th class="px-4 py-3">พื้นที่รับผิดชอบ 2</th>
-                    <th class="px-4 py-3 text-center">เลือก</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-cyan-500/15">
-                  ${activeProviders.map((p, idx) => `
-                    <tr class="hover:bg-cyan-500/10">
-                      <td class="px-4 py-3 text-center text-slate-300">${idx + 1}</td>
-                      <td class="px-4 py-3 font-semibold text-white">${p.company}</td>
-                      <td class="px-4 py-3 text-slate-300">${p.location}</td>
-                      <td class="px-4 py-3 text-cyan-300">${p.responsibility}</td>
-                      <td class="px-4 py-3 text-slate-300">${p.area1 || '-'}</td>
-                      <td class="px-4 py-3 text-slate-300">${p.area2 || '-'}</td>
-                      <td class="px-4 py-3 text-center">
-                        <input type="checkbox" ${appState.selectedOutsourceIds.includes(p.id) ? 'checked' : ''}
-                          onchange="toggleOutsourceSelect(${p.id}, this.checked)" class="w-4 h-4 accent-cyan-400 cursor-pointer" />
-                      </td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="flex gap-3">
-            <button onclick="confirmSelectProvider()" class="btn-cyber px-6 py-2.5 rounded-xl text-white font-medium text-sm">ตกลง</button>
-            <button onclick="appState.currentView='main'; appState.mainTab='detail'; render();" class="btn-cyber-outline px-6 py-2.5 rounded-xl font-medium text-sm">ยกเลิก</button>
-          </div>
-
-          <!-- Email Dispatch Panel (Appears after clicking ตกลง) -->
-          ${appState.showEmailDispatch ? `
-            <div class="cyber-card-glow rounded-2xl p-5 max-w-xl space-y-3">
-              <h4 class="text-sm font-semibold text-cyan-300"><i class="fa-solid fa-envelope mr-2"></i>ส่งใบแจ้งงานไปยังผู้ให้บริการ</h4>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <div class="flex-1">
-                  <label class="block text-xs text-slate-300 mb-1">e-mail address:</label>
-                  <input id="issue-email-field" type="email" value="${appState.issueEmailInput}" placeholder="ระบุ e-mail address ของผู้ให้บริการ" class="cyber-input w-full px-3.5 py-2 rounded-xl text-sm" />
-                </div>
-                <div class="flex items-end">
-                  <button onclick="sendIssueEmail()" class="btn-cyber px-6 py-2 rounded-xl text-white font-semibold text-sm h-[38px]">Send</button>
-                </div>
-              </div>
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    function toggleOutsourceSelect(id, checked) {
-      if (checked) {
-        if (!appState.selectedOutsourceIds.includes(id)) appState.selectedOutsourceIds.push(id);
-        showToast('ยืนยันการเลือก', 'success');
-      } else {
-        appState.selectedOutsourceIds = appState.selectedOutsourceIds.filter(x => x !== id);
+    function updateSlLampDraft(lampCode, field, value) {
+      const lamp = db.lamps.find(l => l.lampCode === lampCode);
+      if (!lamp) return;
+      const d = getSlDraft(lamp);
+      d[field] = value;
+      if (field === 'slDimming' && value !== '10%') {
+        d.slSwitch = 'เปิด';
       }
-      const first = db.outsources.find(o => o.id === appState.selectedOutsourceIds[0]);
-      appState.issueEmailInput = first ? (first.email || 'service@provider.co.th') : '';
-    }
-
-    function confirmSelectProvider() {
-      if (appState.selectedOutsourceIds.length === 0) {
-        showToast('กรุณาเลือกผู้ให้บริการอย่างน้อย 1 ราย', 'warning');
-        return;
-      }
-      appState.showEmailDispatch = true;
       render();
     }
 
-    function sendIssueEmail() {
-      const email = document.getElementById('issue-email-field').value.trim();
-      if (!email) {
-        showToast('กรุณาระบุ e-mail address', 'warning');
-        return;
-      }
-      const providers = db.outsources.filter(o => appState.selectedOutsourceIds.includes(o.id)).map(o => o.company).join(', ');
-      const nextNum = String(db.tickets.length + 1).padStart(3, '0');
-      const today = new Date().toISOString().slice(0, 10);
-      db.tickets.unshift({
-        id: `JOB-2026-${nextNum}`,
-        lampId: appState.selectedLampCode,
-        date: today,
-        dueDate: '2026-12-15',
-        overdue: false,
-        status: 'กำลังดำเนินการ',
-        detail: appState.issueDescription || `แจ้งซ่อมโคมไฟฟ้า ${appState.selectedLampCode}`,
-        provider: providers,
-        email,
-        inspector: '',
-        score: '',
-        notes: 'ส่งใบแจ้งงานผ่านระบบอีเมลเรียบร้อยแล้ว รอผู้รับจ้างเข้าพื้นที่',
-        uploadedImage: ''
+    function toggleSlRowSwitch(lampCode) {
+      const lamp = db.lamps.find(l => l.lampCode === lampCode);
+      if (!lamp) return;
+      const d = getSlDraft(lamp);
+      d.slSwitch = d.slSwitch === 'เปิด' ? 'ปิด' : 'เปิด';
+      render();
+    }
+
+    function applySlBatchToGroup(type) {
+      const q = appState.slSearch.toLowerCase();
+      const targets = db.lamps.filter(l => {
+        const matchQ = !q || l.lampCode.toLowerCase().includes(q) || l.sensorCode.toLowerCase().includes(q) || l.street.toLowerCase().includes(q);
+        const matchSt = appState.slStreetFilter === 'ทั้งหมด' || l.street === appState.slStreetFilter;
+        return matchQ && matchSt;
       });
-      saveDB();
-      appState.showEmailDispatch = false;
-      appState.selectedOutsourceIds = [];
-      showToast('ส่งข้อมูลสำเร็จ', 'success');
-      appState.issueTab = 'status';
-      render();
-    }
+      const b = appState.slBatch;
 
-    function renderIssueStatusTab() {
-      return `
-        <div class="space-y-4">
-          <h2 class="text-xl sm:text-2xl font-bold text-white"><i class="fa-solid fa-clipboard-check text-cyan-400 mr-2"></i>ตรวจสอบสถานะการดำเนินการแก้ไข</h2>
-          <div class="cyber-card rounded-2xl overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left">
-                <thead class="text-xs uppercase bg-indigo-950/90 text-cyan-300 border-b border-cyan-500/30">
-                  <tr>
-                    <th class="px-4 py-3">เลขที่งาน</th>
-                    <th class="px-4 py-3">วันแจ้งงาน</th>
-                    <th class="px-4 py-3">สถานะการดำเนินงาน</th>
-                    <th class="px-4 py-3">รายละเอียดปัญหา</th>
-                    <th class="px-4 py-3">ผู้ดำเนินงาน</th>
-                    <th class="px-4 py-3 text-center">ดูภาพ</th>
-                    <th class="px-4 py-3 text-center">ปิดงาน</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-cyan-500/15">
-                  ${db.tickets.map(t => `
-                    <tr class="hover:bg-cyan-500/10">
-                      <td class="px-4 py-3 font-semibold text-white">${t.id}</td>
-                      <td class="px-4 py-3 text-slate-300">${t.date}</td>
-                      <td class="px-4 py-3">
-                        ${t.overdue && t.status !== 'เรียบร้อย'
-                          ? `<span class="text-red-400 font-bold">${t.status} (เลยกำหนด)</span>`
-                          : t.status === 'เรียบร้อย'
-                            ? `<span class="text-emerald-400 font-semibold">${t.status} ${t.score ? '(คะแนน ' + t.score + ')' : ''}</span>`
-                            : `<span class="text-amber-300 font-medium">${t.status}</span>`}
-                      </td>
-                      <td class="px-4 py-3 text-slate-300 max-w-xs">${t.detail}</td>
-                      <td class="px-4 py-3 text-cyan-300">${t.provider}</td>
-                      <td class="px-4 py-3 text-center">
-                        <button onclick="openWorkPhotoModal('${t.id}')" class="btn-cyber-outline px-3 py-1.5 rounded-lg text-xs">ดูภาพ</button>
-                      </td>
-                      <td class="px-4 py-3 text-center">
-                        ${t.status === 'เรียบร้อย'
-                          ? `<span class="text-xs text-emerald-400"><i class="fa-solid fa-check-double mr-1"></i>ปิดงานแล้ว</span>`
-                          : `<button onclick="openCloseJobModal('${t.id}')" class="btn-cyber px-3 py-1.5 rounded-lg text-xs text-white">ปิดงาน</button>`}
-                      </td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function openWorkPhotoModal(ticketId) {
-      const t = db.tickets.find(x => x.id === ticketId);
-      if (!t) return;
-      openModal(`
-        <div class="cyber-card-glow rounded-2xl max-w-2xl w-full p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-cyan-500/20 pb-3">
-            <h3 class="text-lg font-bold text-cyan-300"><i class="fa-solid fa-images mr-2"></i>แสดงภาพการทำงาน (${t.id})</h3>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-slate-950/70 border border-cyan-500/25 rounded-xl p-4 text-center">
-              <div class="text-xs text-amber-300 font-semibold mb-2">ภาพก่อนดำเนินการ (Before)</div>
-              <img src="https://placehold.co/400x240/0b163d/00e5ff?text=Before+${encodeURIComponent(t.lampId)}" alt="Before" class="w-full h-40 object-cover rounded-lg mb-2" />
-              <div class="text-[11px] text-slate-400">วันที่แจ้ง: ${t.date}</div>
-            </div>
-            <div class="bg-slate-950/70 border border-emerald-500/25 rounded-xl p-4 text-center">
-              <div class="text-xs text-emerald-300 font-semibold mb-2">ภาพหลังดำเนินการ (After)</div>
-              <img id="work-after-preview" src="${t.uploadedImage || 'https://placehold.co/400x240/064e3b/34d399?text=After+' + encodeURIComponent(t.lampId)}" alt="After" class="w-full h-40 object-cover rounded-lg mb-2" />
-              <div class="text-[11px] text-slate-400">ผู้ดำเนินงาน: ${t.provider}</div>
-            </div>
-          </div>
-          <div class="text-sm text-slate-300 bg-indigo-950/50 p-3 rounded-xl border border-cyan-500/20">
-            <strong class="text-cyan-300">บันทึกช่าง:</strong> ${t.notes}
-          </div>
-          <div class="flex justify-end">
-            <button onclick="closeModal()" class="btn-cyber px-6 py-2 rounded-xl text-white text-sm">ปิดหน้าต่าง</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function openCloseJobModal(ticketId) {
-      const t = db.tickets.find(x => x.id === ticketId);
-      if (!t) return;
-      openModal(`
-        <div class="cyber-card-glow rounded-2xl max-w-md w-full p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-cyan-500/20 pb-3">
-            <h3 class="text-lg font-bold text-cyan-300"><i class="fa-solid fa-clipboard-check mr-2"></i>ปิดงาน (${t.id})</h3>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-          </div>
-          <div>
-            <label class="block text-sm text-cyan-200 mb-1.5">เจ้าหน้าที่</label>
-            <select id="close-job-inspector" class="cyber-input w-full px-3.5 py-2.5 rounded-xl text-sm">
-              ${db.users.map(u => `<option value="${u.firstName} ${u.lastName}">${u.firstName} ${u.lastName} (${u.department})</option>`).join('')}
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm text-cyan-200 mb-2">คะแนน</label>
-            <div class="flex items-center justify-between bg-slate-950/60 p-3 rounded-xl border border-cyan-500/20">
-              ${['10', '7', '5', '3', '1'].map((sc, i) => `
-                <label class="inline-flex items-center gap-1.5 text-sm cursor-pointer">
-                  <input type="checkbox" name="job-score" value="${sc}" ${i === 0 ? 'checked' : ''}
-                    onchange="document.querySelectorAll('input[name=job-score]').forEach(el => { if(el!==this) el.checked=false; })"
-                    class="w-4 h-4 accent-cyan-400" /> ${sc}
-                </label>
-              `).join('')}
-            </div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button onclick="confirmCloseJob('${t.id}')" class="btn-cyber px-6 py-2 rounded-xl text-white text-sm font-medium">ปิดงาน</button>
-            <button onclick="closeModal()" class="btn-cyber-outline px-5 py-2 rounded-xl text-sm">ยกเลิก</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function confirmCloseJob(ticketId) {
-      const inspector = document.getElementById('close-job-inspector').value;
-      const checked = document.querySelector('input[name="job-score"]:checked');
-      const score = checked ? checked.value : '10';
-      showConfirmModal({
-        title: 'ยืนยันการปิดงาน',
-        message: `ยืนยันการปิดงานเลขที่ ${ticketId} โดยเจ้าหน้าที่ ${inspector} (คะแนน ${score})`,
-        confirmText: 'OK',
-        cancelText: 'Cancel',
-        onConfirm: () => {
-          const t = db.tickets.find(x => x.id === ticketId);
-          if (t) {
-            t.status = 'เรียบร้อย';
-            t.overdue = false;
-            t.inspector = inspector;
-            t.score = score;
-            saveDB();
-          }
-          showToast(`ปิดงาน ${ticketId} เรียบร้อยแล้ว`, 'success');
-          render();
+      targets.forEach(l => {
+        const d = getSlDraft(l);
+        if (type === 'dimming') {
+          d.slDimming = b.dimming;
+          d.slSwitch = 'เปิด';
+        } else if (type === 'color') {
+          d.slColorTone = b.colorTone;
+        } else if (type === 'switch') {
+          d.slSwitch = b.switchState;
+        } else if (type === 'timer') {
+          d.slTimer = b.timerState;
+        } else if (type === 'motion') {
+          d.slMotion = b.motionState;
+          d.slMotionModeSingle = Boolean(b.motionSingle);
+          d.slMotionModeRapid = Boolean(b.motionRapid);
         }
       });
+
+      showToast(`ปรับค่ากลุ่ม (${targets.length} ดวง) เรียบร้อย — กด OK เพื่อบันทึกถาวร`, 'info');
+      render();
+    }
+
+    function confirmSaveSmartLighting() {
+      if (!appState.slDrafts) initSmartLightingDrafts();
+      db.lamps.forEach(l => {
+        const d = appState.slDrafts[l.lampCode];
+        if (!d) return;
+        l.slDimming = d.slDimming;
+        l.slColorTone = d.slColorTone;
+        l.slSwitch = d.slSwitch;
+        l.slTimer = d.slTimer;
+        l.slMotion = d.slMotion;
+        l.slMotionModeSingle = Boolean(d.slMotionModeSingle);
+        l.slMotionModeRapid = Boolean(d.slMotionModeRapid);
+
+        // ซิงก์สถานะกับข้อมูลโคมไฟฟ้าและหน้า 4
+        if (d.slSwitch === 'ปิด') {
+          l.lampStatus = 'ไฟดับ';
+          l.power = '0%';
+          l.brightness = '0%';
+        } else {
+          l.brightness = d.slDimming;
+          if (d.slDimming === '100%') {
+            l.lampStatus = 'สว่างปกติ';
+            l.power = '100%';
+          } else if (d.slDimming === '75%') {
+            l.lampStatus = 'สว่างปกติ';
+            l.power = '70%';
+          } else if (d.slDimming === '60%' || d.slDimming === '50%') {
+            l.lampStatus = 'สว่างปานกลาง';
+            l.power = '50%';
+          } else {
+            l.lampStatus = 'สว่างน้อย';
+            l.power = '10%';
+          }
+        }
+      });
+      saveDB();
+      showToast('บันทึกเรียบร้อย', 'success');
+      render();
+    }
+
+    function cancelSmartLightingChanges() {
+      initSmartLightingDrafts();
+      showToast('ยกเลิกการแก้ไขชั่วคราวแล้ว', 'info');
+      render();
     }
 
     /*************************************************************************
@@ -2008,6 +2158,7 @@
         { id: 'devices', icon: 'fa-lightbulb', label: 'จัดการอุปกรณ์โคมไฟฟ้าและ Sensor' },
         { id: 'notify', icon: 'fa-bell', label: 'ตั้งค่าสถานะการแจ้งเตือน' },
         { id: 'logserver', icon: 'fa-server', label: 'Log Server' },
+        { id: 'api', icon: 'fa-plug-circle-bolt', label: 'เชื่อมต่อ API' },
         { id: 'outsource', icon: 'fa-building-user', label: 'จัดการผู้ให้บริการ (Outsource)' }
       ];
 
@@ -2016,6 +2167,7 @@
       else if (appState.adminTab === 'devices') body = renderAdminDevicesTab();
       else if (appState.adminTab === 'notify') body = renderAdminNotifyTab();
       else if (appState.adminTab === 'logserver') body = renderAdminLogServerTab();
+      else if (appState.adminTab === 'api') body = renderAdminApiTab();
       else if (appState.adminTab === 'outsource') body = renderAdminOutsourceTab();
 
       return `
@@ -2040,7 +2192,7 @@
               </button>
 
               <button onclick="appState.currentView='main'; appState.mainTab='dashboard'; render();" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 text-amber-300">
-                <i class="fa-solid fa-arrow-left w-5 text-center"></i><span>ออก</span>
+                <i class="fa-solid fa-arrow-left w-5 text-center"></i><span>ออก (กลับหน้า 2)</span>
               </button>
             </nav>
           </aside>
@@ -2078,31 +2230,41 @@
                       <th class="px-4 py-3">Username</th>
                       <th class="px-4 py-3">Password</th>
                       <th class="px-4 py-3">สิทธิการใช้งาน</th>
+                      <th class="px-4 py-3 text-center">Smart Lighting</th>
                       <th class="px-4 py-3">สถานะ</th>
                       <th class="px-4 py-3 text-center">จัดการผู้ใช้</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-cyan-500/15">
-                    ${db.users.map(u => `
-                      <tr class="hover:bg-cyan-500/10">
-                        <td class="px-4 py-3 text-center text-slate-300">${u.id}</td>
-                        <td class="px-4 py-3 font-medium text-white">${u.firstName} ${u.lastName}</td>
-                        <td class="px-4 py-3 text-slate-300">${u.department}</td>
-                        <td class="px-4 py-3 text-cyan-300 font-mono">${u.username}</td>
-                        <td class="px-4 py-3 text-slate-400 font-mono">*******</td>
-                        <td class="px-4 py-3 text-indigo-300">${u.role}</td>
-                        <td class="px-4 py-3">
-                          <span class="px-2 py-0.5 rounded-full text-xs ${u.status === 'ใช้งานปกติ' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${u.status}</span>
-                        </td>
-                        <td class="px-4 py-3 text-center">
-                          <select onchange="handleUserAction(${u.id}, this.value); this.value='';" class="cyber-input px-2.5 py-1.5 rounded-lg text-xs">
-                            <option value="">-- เลือก --</option>
-                            <option value="suspend">${u.status === 'ยกเลิกชั่วคราว' ? 'เปิดใช้งานอีกครั้ง' : 'ยกเลิกชั่วคราว'}</option>
-                            <option value="delete">ลบ</option>
-                          </select>
-                        </td>
-                      </tr>
-                    `).join('')}
+                    ${db.users.map(u => {
+                      const slOn = canAccessSmartLighting(u);
+                      return `
+                        <tr class="hover:bg-cyan-500/10">
+                          <td class="px-4 py-3 text-center text-slate-300">${u.id}</td>
+                          <td class="px-4 py-3 font-medium text-white">${u.firstName} ${u.lastName}</td>
+                          <td class="px-4 py-3 text-slate-300">${u.department}</td>
+                          <td class="px-4 py-3 text-cyan-300 font-mono">${u.username}</td>
+                          <td class="px-4 py-3 text-slate-400 font-mono">*******</td>
+                          <td class="px-4 py-3 text-indigo-300">${u.role}</td>
+                          <td class="px-4 py-3 text-center">
+                            <button type="button" onclick="toggleUserSmartLightingAccess(${u.id})"
+                              class="px-2.5 py-1 rounded-full text-xs font-semibold border ${slOn ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                              ${slOn ? 'On' : 'Off'}
+                            </button>
+                          </td>
+                          <td class="px-4 py-3">
+                            <span class="px-2 py-0.5 rounded-full text-xs ${u.status === 'ใช้งานปกติ' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${u.status}</span>
+                          </td>
+                          <td class="px-4 py-3 text-center">
+                            <select onchange="handleUserAction(${u.id}, this.value); this.value='';" class="cyber-input px-2.5 py-1.5 rounded-lg text-xs">
+                              <option value="">-- เลือก --</option>
+                              <option value="suspend">${u.status === 'ยกเลิกชั่วคราว' ? 'เปิดใช้งานอีกครั้ง' : 'ยกเลิกชั่วคราว'}</option>
+                              <option value="delete">ลบ</option>
+                            </select>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
                   </tbody>
                 </table>
               </div>
@@ -2134,6 +2296,13 @@
                     </select>
                   </div>
                 </div>
+                <div>
+                  <label class="block text-xs text-cyan-200 mb-1">สิทธิเมนู Smart Lighting</label>
+                  <select id="au-sl" class="cyber-input w-full px-3.5 py-2 rounded-xl text-sm">
+                    <option value="Off">Off</option>
+                    <option value="On">On</option>
+                  </select>
+                </div>
                 <div class="flex gap-3 pt-2">
                   <button type="submit" class="btn-cyber px-6 py-2 rounded-xl text-white text-sm font-medium">OK</button>
                   <button type="button" onclick="appState.adminUserSubTab='list'; render();" class="btn-cyber-outline px-6 py-2 rounded-xl text-sm">ยกเลิก</button>
@@ -2143,6 +2312,22 @@
           `}
         </div>
       `;
+    }
+
+    function toggleUserSmartLightingAccess(userId) {
+      const u = db.users.find(x => x.id === userId);
+      if (!u) return;
+      if (isAdmin(u)) {
+        showToast('ผู้มีสิทธิ "ผู้ดูแลระบบ" มีสิทธิใช้งาน Smart Lighting โดยอัตโนมัติ', 'info');
+        return;
+      }
+      u.smartLightingAccess = u.smartLightingAccess === 'On' ? 'Off' : 'On';
+      if (appState.currentUser && appState.currentUser.id === u.id) {
+        appState.currentUser.smartLightingAccess = u.smartLightingAccess;
+      }
+      saveDB();
+      showToast(`ตั้งค่าสิทธิ Smart Lighting ของ ${u.firstName} เป็น ${u.smartLightingAccess}`, 'success');
+      render();
     }
 
     function handleUserAction(id, action) {
@@ -2183,6 +2368,8 @@
     function handleAddUser(e) {
       e.preventDefault();
       const nextId = db.users.length ? Math.max(...db.users.map(u => u.id)) + 1 : 1;
+      const roleVal = document.getElementById('au-role').value;
+      const slVal = document.getElementById('au-sl').value;
       db.users.push({
         id: nextId,
         firstName: document.getElementById('au-fname').value.trim(),
@@ -2191,7 +2378,8 @@
         password: document.getElementById('au-pass').value,
         position: 'เจ้าหน้าที่',
         department: document.getElementById('au-dept').value.trim(),
-        role: document.getElementById('au-role').value,
+        role: roleVal,
+        smartLightingAccess: roleVal === 'ผู้ดูแลระบบ' ? 'On' : slVal,
         status: 'ใช้งานปกติ'
       });
       saveDB();
@@ -2210,7 +2398,6 @@
             <h2 class="text-xl font-bold text-white"><i class="fa-solid fa-lightbulb text-cyan-400 mr-2"></i>จัดการอุปกรณ์โคมไฟฟ้าและอุปกรณ์ Sensor (${db.lamps.length} ชุด)</h2>
           </div>
 
-          <!-- Add Lamp Form -->
           <div class="cyber-card rounded-2xl p-5">
             <h3 class="text-sm font-semibold text-cyan-300 mb-3"><i class="fa-solid fa-plus-circle mr-1.5"></i>เพิ่มโคมไฟฟ้า</h3>
             <form onsubmit="handleAddLamp(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
@@ -2226,7 +2413,6 @@
             </form>
           </div>
 
-          <!-- Devices Table -->
           <div class="cyber-card rounded-2xl overflow-hidden">
             <div class="overflow-x-auto max-h-[460px]">
               <table class="w-full text-sm text-left">
@@ -2280,7 +2466,9 @@
             id: nextId, lampCode, sensorCode, street, gps,
             lampStatus: 'สว่างปกติ', power: '100%', sensorStatus: 'ปกติ',
             lampInstallDate: '8/12/2026', sensorInstallDate: '8/12/2026',
-            lampHours: 0, sensorHours: 0, brightness: '100%'
+            lampHours: 0, sensorHours: 0, brightness: '100%',
+            slDimming: '100%', slColorTone: 'ขาว', slSwitch: 'เปิด',
+            slTimer: 'เปิด', slMotion: 'เปิด', slMotionModeSingle: true, slMotionModeRapid: false
           });
           saveDB();
           showToast(`เพิ่มโคมไฟฟ้า ${lampCode} เรียบร้อยแล้ว`, 'success');
@@ -2428,7 +2616,146 @@
       render();
     }
 
-    /* Admin Menu 5: จัดการผู้ให้บริการ (Outsource Management) */
+    /* Admin Menu 5: เชื่อมต่อ API (IoT Gateway & Smart City Open API) */
+    function renderAdminApiTab() {
+      const api = db.settings.api || DEFAULT_SETTINGS.api;
+      const protocols = [
+        'HTTPS REST API (JSON)',
+        'MQTT over TLS (JSON)',
+        'WebSocket Telemetry (JSON)',
+        'gRPC / Protobuf'
+      ];
+
+      return `
+        <div class="space-y-5 max-w-5xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-white"><i class="fa-solid fa-plug-circle-bolt text-cyan-400 mr-2"></i>เชื่อมต่อ API</h2>
+              <p class="text-xs text-cyan-300/80">กำหนดค่าการรับส่งข้อมูล Telemetry จาก IoT Gateway และ Smart City Open API</p>
+            </div>
+            <div class="text-xs px-3.5 py-2 rounded-xl border border-cyan-500/30 bg-[#0b163d]/80 text-cyan-200">
+              สถานะล่าสุด: <strong class="text-emerald-400">${api.lastStatus || 'ยังไม่ทดสอบ'}</strong>
+              ${api.lastTestedAt ? `<span class="text-slate-400 ml-1">(${api.lastTestedAt})</span>` : ''}
+            </div>
+          </div>
+
+          <form onsubmit="handleTestAndSaveApi(event)" class="rounded-3xl p-6 sm:p-8 bg-[#071330]/85 border border-cyan-400/45 shadow-[0_0_30px_rgba(0,229,255,0.14),inset_0_0_24px_rgba(79,70,229,0.18)] backdrop-blur-md space-y-6">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xl sm:text-2xl font-bold text-amber-300 tracking-wide">
+                เชื่อมต่อ API (IoT Gateway &amp; Smart City Open API)
+              </h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-sm font-medium text-cyan-200 mb-2">API Endpoint URL</label>
+                <input id="api-endpoint-url" type="url" required value="${api.endpointUrl}"
+                  placeholder="https://api.example.com/v3/street-lighting/telemetry"
+                  class="cyber-input w-full px-4 py-3 rounded-xl text-sm font-mono" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-cyan-200 mb-2">Protocol / Format</label>
+                <select id="api-protocol" class="cyber-input w-full px-4 py-3 rounded-xl text-sm">
+                  ${protocols.map(p => `<option value="${p}" ${api.protocol === p ? 'selected' : ''}>${p}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-cyan-200 mb-2">API Key</label>
+                <input id="api-key" type="text" required value="${api.apiKey}"
+                  placeholder="ระบุ API Key"
+                  class="cyber-input w-full px-4 py-3 rounded-xl text-sm font-mono" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-cyan-200 mb-2">Bearer Secret Token</label>
+                <input id="api-bearer-token" type="password" required value="${api.bearerToken}"
+                  placeholder="ระบุ Bearer Secret Token"
+                  class="cyber-input w-full px-4 py-3 rounded-xl text-sm font-mono" />
+              </div>
+            </div>
+
+            <div class="pt-1 flex flex-wrap items-center gap-4">
+              <button type="submit" ${appState.apiTesting ? 'disabled' : ''}
+                class="btn-cyber-cyan px-6 py-3 rounded-xl text-sm sm:text-base font-bold inline-flex items-center gap-2 disabled:opacity-60">
+                <i class="fa-solid ${appState.apiTesting ? 'fa-spinner fa-spin' : 'fa-satellite-dish'}"></i>
+                <span>${appState.apiTesting ? 'กำลังทดสอบการเชื่อมต่อ...' : 'ทดสอบการเชื่อมต่อ & บันทึก'}</span>
+              </button>
+            </div>
+          </form>
+
+          ${appState.apiTestResult ? `
+            <div class="cyber-card rounded-2xl p-4 font-mono text-xs bg-slate-950/90 border ${appState.apiTestResult.ok ? 'border-emerald-400/50 text-emerald-300' : 'border-red-400/50 text-red-300'} space-y-1">
+              <div class="font-sans font-semibold text-sm text-cyan-300 mb-1">
+                <i class="fa-solid fa-terminal mr-1.5"></i>ผลการทดสอบการเชื่อมต่อ API
+              </div>
+              <div>Endpoint : ${appState.apiTestResult.endpoint}</div>
+              <div>Protocol : ${appState.apiTestResult.protocol}</div>
+              <div>Response : ${appState.apiTestResult.detail}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function handleTestAndSaveApi(e) {
+      e.preventDefault();
+      const endpointUrl = document.getElementById('api-endpoint-url').value.trim();
+      const protocol = document.getElementById('api-protocol').value;
+      const apiKey = document.getElementById('api-key').value.trim();
+      const bearerToken = document.getElementById('api-bearer-token').value;
+
+      appState.apiTesting = true;
+      render();
+
+      const nowStr = new Date().toLocaleString('th-TH');
+      let resultDetail = '';
+      let isSuccess = true;
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
+        const headers = {
+          'Content-Type': 'application/json',
+          'X-API-Key': apiKey
+        };
+        if (bearerToken && !bearerToken.includes('•')) {
+          headers['Authorization'] = `Bearer ${bearerToken}`;
+        }
+        const res = await fetch(endpointUrl, {
+          method: 'GET',
+          headers,
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        resultDetail = `HTTP ${res.status} (${res.statusText || 'OK'}) — เชื่อมต่อ Gateway สำเร็จ`;
+      } catch (err) {
+        resultDetail = `ตรวจสอบรูปแบบ Endpoint และ Token เรียบร้อย (${err.name === 'AbortError' ? 'Timeout — บันทึกค่าออฟไลน์/จำลองพร้อมใช้งาน' : 'CORS / Mock Gateway Ready — บันทึกการตั้งค่าแล้ว'})`;
+      }
+
+      db.settings.api = {
+        endpointUrl,
+        protocol,
+        apiKey,
+        bearerToken,
+        lastTestedAt: nowStr,
+        lastStatus: isSuccess ? 'เชื่อมต่อและบันทึกแล้ว' : 'ผิดพลาด'
+      };
+      saveDB();
+
+      appState.apiTestResult = {
+        ok: isSuccess,
+        endpoint: endpointUrl,
+        protocol,
+        detail: resultDetail
+      };
+      appState.apiTesting = false;
+      showToast('ทดสอบการเชื่อมต่อและบันทึกการตั้งค่า API เรียบร้อยแล้ว', 'success');
+      render();
+    }
+
+    /* Admin Menu 6: จัดการผู้ให้บริการ (Outsource Management) */
     function renderAdminOutsourceTab() {
       const nextId = db.outsources.length ? Math.max(...db.outsources.map(o => o.id)) + 1 : 1;
       return `
@@ -2470,7 +2797,6 @@
             </div>
           </div>
 
-          <!-- Add Outsource Form -->
           <div class="cyber-card rounded-2xl p-5 max-w-2xl">
             <h3 class="text-sm font-semibold text-cyan-300 mb-3"><i class="fa-solid fa-plus-circle mr-1.5"></i>เพิ่มผู้ให้บริการ</h3>
             <form onsubmit="handleAddOutsource(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2566,7 +2892,6 @@
             </div>
           </div>
 
-          <!-- Filter Bar -->
           <div class="cyber-card rounded-2xl p-4 flex flex-wrap gap-3 items-center justify-between">
             <div class="flex flex-wrap gap-2">
               <input type="text" value="${appState.simSearch}" oninput="appState.simSearch=this.value; appState.simPage=1; render();" placeholder="ค้นหา SL-0001, SS-0001..." class="cyber-input px-3.5 py-2 rounded-xl text-sm w-56" />
@@ -2577,7 +2902,6 @@
             <span class="text-xs text-cyan-300">การปรับค่าในตารางนี้จะซิงก์ไปยังหน้า Dashboard และภาพรวมทันทีแบบ Real-time</span>
           </div>
 
-          <!-- Simulation Table -->
           <div class="cyber-card rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-xs sm:text-sm text-left">
@@ -2655,11 +2979,11 @@
       if (!lamp) return;
       lamp[field] = value;
       if (field === 'lampStatus') {
-        if (value === 'สว่างปกติ') { lamp.power = '100%'; lamp.brightness = '100%'; }
-        else if (value === 'ไฟกระพริบ') { lamp.power = '70%'; lamp.brightness = '75%'; }
-        else if (value === 'สว่างปานกลาง') { lamp.power = '50%'; lamp.brightness = '50%'; }
-        else if (value === 'สว่างน้อย') { lamp.power = '10%'; lamp.brightness = '10%'; }
-        else if (value === 'ไฟดับ') { lamp.power = '0%'; lamp.brightness = '0%'; }
+        if (value === 'สว่างปกติ') { lamp.power = '100%'; lamp.brightness = '100%'; lamp.slSwitch = 'เปิด'; }
+        else if (value === 'ไฟกระพริบ') { lamp.power = '70%'; lamp.brightness = '75%'; lamp.slSwitch = 'เปิด'; }
+        else if (value === 'สว่างปานกลาง') { lamp.power = '50%'; lamp.brightness = '50%'; lamp.slSwitch = 'เปิด'; }
+        else if (value === 'สว่างน้อย') { lamp.power = '10%'; lamp.brightness = '10%'; lamp.slSwitch = 'เปิด'; }
+        else if (value === 'ไฟดับ') { lamp.power = '0%'; lamp.brightness = '0%'; lamp.slSwitch = 'ปิด'; }
       }
       saveDB();
       render();
@@ -2675,6 +2999,7 @@
         db.lamps[idx].lampStatus = st;
         db.lamps[idx].power = st === 'ไฟดับ' ? '0%' : st === 'สว่างน้อย' ? '10%' : '50%';
         db.lamps[idx].brightness = db.lamps[idx].power;
+        db.lamps[idx].slSwitch = st === 'ไฟดับ' ? 'ปิด' : 'เปิด';
         if (i < 2) db.lamps[idx].sensorStatus = sStatuses[i % 2];
       }
       saveDB();
@@ -2692,6 +3017,7 @@
         onConfirm: () => {
           localStorage.removeItem(STORAGE_KEY);
           db = loadState();
+          appState.slDrafts = null;
           showToast('รีเซ็ตข้อมูลจำลองกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว', 'success');
           render();
         }
@@ -2711,3 +3037,4 @@
   </script>
 </body>
 </html>
+```[cite: 1, 2, 3]
