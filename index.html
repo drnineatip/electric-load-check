@@ -549,11 +549,22 @@
       return String(user.username).trim().toLowerCase() === 'atip';
     }
 
+    function getUserSmartLightingFlag(user) {
+      if (!user) return 'Off';
+      const raw = user.smartLightingAccess !== undefined ? user.smartLightingAccess : user.SmartLightingAccess;
+      return String(raw || 'Off').trim().toLowerCase() === 'on' ? 'On' : 'Off';
+    }
+
+    function setUserSmartLightingFlag(user, nextFlag) {
+      const normalized = String(nextFlag).trim().toLowerCase() === 'on' ? 'On' : 'Off';
+      user.smartLightingAccess = normalized;
+      user.SmartLightingAccess = normalized;
+    }
+
     function canAccessSmartLighting(user) {
       if (!user) return false;
-      const accessVal = String(user.smartLightingAccess || '').trim().toLowerCase();
       const roleVal = String(user.role || '').trim().toLowerCase();
-      return accessVal === 'on' || roleVal === 'on' || roleVal === 'ผู้ดูแลระบบ' || roleVal === 'admin';
+      return getUserSmartLightingFlag(user) === 'On'.toLowerCase() || roleVal === 'on' || roleVal === 'ผู้ดูแลระบบ' || roleVal === 'admin';
     }
 
     function getLampStatusCategory(status) {
@@ -800,7 +811,7 @@
       }
 
       errBox.classList.add('hidden');
-      appState.currentUser = found;
+      appState.currentUser = Object.assign({}, found);
 
       let sec = 3;
       openModal(`
@@ -2240,11 +2251,13 @@
                       <th class="px-4 py-3">สิทธิการใช้งาน</th>
                       <th class="px-4 py-3 text-center">Smart Lighting</th>
                       <th class="px-4 py-3">สถานะ</th>
+                      <th class="px-4 py-3 text-center">แก้ไข</th>
                       <th class="px-4 py-3 text-center">จัดการผู้ใช้</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-cyan-500/15">
                     ${db.users.map(u => {
+                      const slFlag = getUserSmartLightingFlag(u);
                       const slOn = canAccessSmartLighting(u);
                       return `
                         <tr class="hover:bg-cyan-500/10">
@@ -2256,12 +2269,18 @@
                           <td class="px-4 py-3 text-indigo-300">${u.role}</td>
                           <td class="px-4 py-3 text-center">
                             <button type="button" onclick="toggleUserSmartLightingAccess(${u.id})"
-                              class="px-2.5 py-1 rounded-full text-xs font-semibold border ${slOn ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-800 border-slate-600 text-slate-400'}">
-                              ${slOn ? 'On' : 'Off'}
+                              title="คลิกเพื่อสลับสิทธิ SmartLightingAccess (On / Off)"
+                              class="px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer ${slOn ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                              ${isAdmin(u) ? 'On (Admin)' : slFlag}
                             </button>
                           </td>
                           <td class="px-4 py-3">
                             <span class="px-2 py-0.5 rounded-full text-xs ${u.status === 'ใช้งานปกติ' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${u.status}</span>
+                          </td>
+                          <td class="px-4 py-3 text-center">
+                            <button type="button" onclick="openEditUserModal(${u.id})" class="btn-cyber-outline px-2.5 py-1 rounded-lg text-xs inline-flex items-center gap-1">
+                              <i class="fa-solid fa-pen-to-square"></i>แก้ไข
+                            </button>
                           </td>
                           <td class="px-4 py-3 text-center">
                             <select onchange="handleUserAction(${u.id}, this.value); this.value='';" class="cyber-input px-2.5 py-1.5 rounded-lg text-xs">
@@ -2299,13 +2318,14 @@
                     <label class="block text-xs text-cyan-200 mb-1">สิทธิการใช้งาน</label>
                     <select id="au-role" class="cyber-input w-full px-3.5 py-2 rounded-xl text-sm">
                       <option value="ผู้ใช้งาน">ผู้ใช้งาน</option>
+                      <option value="ผู้ตรวจสอบ">ผู้ตรวจสอบ</option>
                       <option value="ผู้ตรวจสอบภายใน">ผู้ตรวจสอบภายใน</option>
                       <option value="ผู้ดูแลระบบ">ผู้ดูแลระบบ</option>
                     </select>
                   </div>
                 </div>
                 <div>
-                  <label class="block text-xs text-cyan-200 mb-1">สิทธิเมนู Smart Lighting</label>
+                  <label class="block text-xs text-cyan-200 mb-1">SmartLightingAccess (สิทธิเมนู Smart Lighting)</label>
                   <select id="au-sl" class="cyber-input w-full px-3.5 py-2 rounded-xl text-sm">
                     <option value="Off">Off</option>
                     <option value="On">On</option>
@@ -2322,6 +2342,104 @@
       `;
     }
 
+    function openEditUserModal(userId) {
+      const u = db.users.find(x => x.id === userId);
+      if (!u) return;
+      const currentSL = getUserSmartLightingFlag(u);
+
+      openModal(`
+        <div class="cyber-card-glow rounded-2xl max-w-md w-full p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-cyan-500/20 pb-3">
+            <h3 class="text-lg font-bold text-cyan-300"><i class="fa-solid fa-user-pen mr-2"></i>แก้ไขผู้ใช้งาน (${u.username})</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+          </div>
+          <form onsubmit="saveEditedUser(event, ${u.id})" class="space-y-3 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-cyan-200 mb-1">ชื่อ</label>
+                <input id="eu-fname" type="text" required value="${u.firstName}" class="cyber-input w-full px-3 py-2 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs text-cyan-200 mb-1">นามสกุล</label>
+                <input id="eu-lname" type="text" required value="${u.lastName}" class="cyber-input w-full px-3 py-2 rounded-xl" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-cyan-200 mb-1">ตำแหน่ง</label>
+                <input id="eu-pos" type="text" value="${u.position || 'เจ้าหน้าที่'}" class="cyber-input w-full px-3 py-2 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs text-cyan-200 mb-1">แผนก</label>
+                <input id="eu-dept" type="text" required value="${u.department}" class="cyber-input w-full px-3 py-2 rounded-xl" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-cyan-200 mb-1">Username</label>
+                <input id="eu-user" type="text" required value="${u.username}" class="cyber-input w-full px-3 py-2 rounded-xl font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs text-cyan-200 mb-1">Password</label>
+                <input id="eu-pass" type="text" required value="${u.password}" class="cyber-input w-full px-3 py-2 rounded-xl font-mono" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-cyan-200 mb-1">สิทธิการใช้งาน</label>
+              <select id="eu-role" class="cyber-input w-full px-3 py-2 rounded-xl">
+                ${['ผู้ใช้งาน', 'ผู้ตรวจสอบ', 'ผู้ตรวจสอบภายใน', 'ผู้ดูแลระบบ'].map(r =>
+                  `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-cyan-200 mb-1">SmartLightingAccess (สิทธิเข้าถึงเมนู Smart Lighting)</label>
+              <select id="eu-sl" class="cyber-input w-full px-3 py-2 rounded-xl">
+                <option value="Off" ${currentSL === 'Off' ? 'selected' : ''}>Off</option>
+                <option value="On" ${currentSL === 'On' ? 'selected' : ''}>On</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-cyan-200 mb-1">สถานะผู้ใช้งาน</label>
+              <select id="eu-status" class="cyber-input w-full px-3 py-2 rounded-xl">
+                <option value="ใช้งานปกติ" ${u.status === 'ใช้งานปกติ' ? 'selected' : ''}>ใช้งานปกติ</option>
+                <option value="ยกเลิกชั่วคราว" ${u.status === 'ยกเลิกชั่วคราว' ? 'selected' : ''}>ยกเลิกชั่วคราว</option>
+              </select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="submit" class="btn-cyber px-5 py-2 rounded-xl text-white font-semibold">บันทึก</button>
+              <button type="button" onclick="closeModal()" class="btn-cyber-outline px-4 py-2 rounded-xl">ยกเลิก</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function saveEditedUser(e, userId) {
+      e.preventDefault();
+      const u = db.users.find(x => x.id === userId);
+      if (!u) return;
+
+      u.firstName = document.getElementById('eu-fname').value.trim();
+      u.lastName = document.getElementById('eu-lname').value.trim();
+      u.position = document.getElementById('eu-pos').value.trim();
+      u.department = document.getElementById('eu-dept').value.trim();
+      u.username = document.getElementById('eu-user').value.trim();
+      u.password = document.getElementById('eu-pass').value;
+      u.role = document.getElementById('eu-role').value;
+      u.status = document.getElementById('eu-status').value;
+      setUserSmartLightingFlag(u, document.getElementById('eu-sl').value);
+
+      if (appState.currentUser && appState.currentUser.id === u.id) {
+        appState.currentUser = Object.assign({}, u);
+      }
+
+      saveDB();
+      closeModal();
+      showToast(`บันทึกข้อมูลและสิทธิ SmartLightingAccess ของ ${u.username} เรียบร้อยแล้ว`, 'success');
+      render();
+    }
+
     function toggleUserSmartLightingAccess(userId) {
       const u = db.users.find(x => x.id === userId);
       if (!u) return;
@@ -2329,12 +2447,13 @@
         showToast('ผู้มีสิทธิ "ผู้ดูแลระบบ" มีสิทธิใช้งาน Smart Lighting โดยอัตโนมัติ', 'info');
         return;
       }
-      u.smartLightingAccess = u.smartLightingAccess === 'On' ? 'Off' : 'On';
+      const nextFlag = getUserSmartLightingFlag(u) === 'On' ? 'Off' : 'On';
+      setUserSmartLightingFlag(u, nextFlag);
       if (appState.currentUser && appState.currentUser.id === u.id) {
-        appState.currentUser.smartLightingAccess = u.smartLightingAccess;
+        appState.currentUser = Object.assign({}, u);
       }
       saveDB();
-      showToast(`ตั้งค่าสิทธิ Smart Lighting ของ ${u.firstName} เป็น ${u.smartLightingAccess}`, 'success');
+      showToast(`ตั้งค่าสิทธิ SmartLightingAccess ของ ${u.username} เป็น ${nextFlag}`, 'success');
       render();
     }
 
@@ -2378,7 +2497,7 @@
       const nextId = db.users.length ? Math.max(...db.users.map(u => u.id)) + 1 : 1;
       const roleVal = document.getElementById('au-role').value;
       const slVal = document.getElementById('au-sl').value;
-      db.users.push({
+      const newUser = {
         id: nextId,
         firstName: document.getElementById('au-fname').value.trim(),
         lastName: document.getElementById('au-lname').value.trim(),
@@ -2388,8 +2507,10 @@
         department: document.getElementById('au-dept').value.trim(),
         role: roleVal,
         smartLightingAccess: roleVal === 'ผู้ดูแลระบบ' ? 'On' : slVal,
+        SmartLightingAccess: roleVal === 'ผู้ดูแลระบบ' ? 'On' : slVal,
         status: 'ใช้งานปกติ'
-      });
+      };
+      db.users.push(newUser);
       saveDB();
       appState.adminUserSubTab = 'list';
       showToast('เพิ่มผู้ใช้งานเรียบร้อยแล้ว สามารถเข้าสู่ระบบได้ทันที', 'success');
