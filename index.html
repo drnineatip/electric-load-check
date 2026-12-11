@@ -245,7 +245,7 @@
     const DEFAULT_USERS = [
       { id: 1, firstName: 'demo1', lastName: 'demo', username: 'demo1', password: 'demo2027', position: 'เจ้าหน้าที่ปฏิบัติการ', department: 'ฝ่ายความปลอดภัย', role: 'ผู้ใช้งาน', smartLightingAccess: 'Off', status: 'ใช้งานปกติ' },
       { id: 2, firstName: 'demo2', lastName: 'demo2', username: 'demo2', password: 'demo2027', position: 'เจ้าหน้าที่ปฏิบัติการ', department: 'ฝ่ายความปลอดภัย', role: 'ผู้ใช้งาน', smartLightingAccess: 'Off', status: 'ใช้งานปกติ' },
-      { id: 3, firstName: 'boss1', lastName: 'boss', username: 'boss1', password: 'demo2027', position: 'ผู้อำนวยการ', department: 'ผู้บริหาร', role: 'ผู้ตรวจสอบ', smartLightingAccess: 'On', status: 'ใช้งานปกติ' },
+      { id: 3, firstName: 'boss1', lastName: 'boss', username: 'boss1', password: 'demo2027', position: 'ผู้อำนวยการ', department: 'ผู้บริหาร', role: 'ผู้ตรวจสอบ', smartLightingAccess: 'Off', status: 'ใช้งานปกติ' },
       { id: 4, firstName: 'admin', lastName: 'admin', username: 'admin', password: 'P@ssw0rd123', position: 'วิศวกรระบบอาวุโส', department: 'ผู้ดูแลระบบ', role: 'ผู้ดูแลระบบ', smartLightingAccess: 'On', status: 'ใช้งานปกติ' },
       { id: 5, firstName: 'Atip', lastName: 'Tanrattanakul', username: 'atip', password: 'Jane2027', position: 'ผู้ดูแลระบบหลัก', department: 'ผู้ดูแลระบบ', role: 'ผู้ดูแลระบบ', smartLightingAccess: 'On', status: 'ใช้งานปกติ' },
       { id: 6, firstName: 'Sri-aporn', lastName: 'Chompunich', username: 'sri-aporn', password: 'Jane2027', position: 'ผู้ดูแลระบบหลัก', department: 'ผู้ดูแลระบบ', role: 'ผู้ดูแลระบบ', smartLightingAccess: 'On', status: 'ใช้งานปกติ' }
@@ -492,10 +492,10 @@
       slSearch: '',
       slStreetFilter: 'ทั้งหมด',
       slPage: 1,
-      slDrafts: null, // Map of lampCode -> draft control object while editing before OK/Cancel
+      slDrafts: null,
       slBatch: {
         dimming: '100%',
-        dimmingScope: 'หลอดไฟ', // 'หลอดไฟ' | 'กลุ่ม'
+        dimmingScope: 'หลอดไฟ',
         colorTone: 'ขาว',
         colorScope: 'หลอดไฟ',
         switchState: 'เปิด',
@@ -541,6 +541,12 @@
       if (!user) return false;
       const roleVal = String(user.role || '').trim().toLowerCase();
       return roleVal === 'ผู้ดูแลระบบ' || roleVal === 'admin';
+    }
+
+    // ตรวจสอบสิทธิการเข้าถึงหน้า VIEW 4: SIMULATION PAGE (เฉพาะผู้ใช้ที่ Login ด้วย atip เท่านั้น)
+    function canAccessSimulation(user) {
+      if (!user || !user.username) return false;
+      return String(user.username).trim().toLowerCase() === 'atip';
     }
 
     function canAccessSmartLighting(user) {
@@ -702,8 +708,9 @@
         }
         root.innerHTML = renderAdminView();
       } else if (appState.currentView === 'sim') {
-        if (!isAdmin(appState.currentUser)) {
+        if (!canAccessSimulation(appState.currentUser)) {
           appState.currentView = 'main';
+          appState.mainTab = 'dashboard';
           render();
           return;
         }
@@ -1049,7 +1056,7 @@
                 <span>Administrator</span>
               </button>
 
-              ${isAdmin(appState.currentUser) ? `
+              ${canAccessSimulation(appState.currentUser) ? `
                 <button onclick="navigate('sim')" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 text-cyan-300 hover:text-white">
                   <i class="fa-solid fa-microchip w-5 text-center"></i>
                   <span>สถานการณ์จำลอง (หน้า 4)</span>
@@ -2116,7 +2123,6 @@
         l.slMotionModeSingle = Boolean(d.slMotionModeSingle);
         l.slMotionModeRapid = Boolean(d.slMotionModeRapid);
 
-        // ซิงก์สถานะกับข้อมูลโคมไฟฟ้าและหน้า 4
         if (d.slSwitch === 'ปิด') {
           l.lampStatus = 'ไฟดับ';
           l.power = '0%';
@@ -2187,9 +2193,11 @@
 
               <div class="my-2 border-t border-cyan-500/20"></div>
 
-              <button onclick="navigate('sim')" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 text-cyan-300">
-                <i class="fa-solid fa-microchip w-5 text-center"></i><span>สถานการณ์จำลอง (หน้า 4)</span>
-              </button>
+              ${canAccessSimulation(appState.currentUser) ? `
+                <button onclick="navigate('sim')" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 text-cyan-300">
+                  <i class="fa-solid fa-microchip w-5 text-center"></i><span>สถานการณ์จำลอง (หน้า 4)</span>
+                </button>
+              ` : ''}
 
               <button onclick="appState.currentView='main'; appState.mainTab='dashboard'; render();" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 text-amber-300">
                 <i class="fa-solid fa-arrow-left w-5 text-center"></i><span>ออก (กลับหน้า 2)</span>
@@ -2862,9 +2870,28 @@
     }
 
     /*************************************************************************
-     * VIEW 4: SIMULATION PAGE (หน้า 4 - สถานการณ์จำลอง - เฉพาะผู้ดูแลระบบ)
+     * VIEW 4: SIMULATION PAGE (หน้า 4 - สถานการณ์จำลอง - เฉพาะผู้ใช้ atip เท่านั้น)
      *************************************************************************/
     function renderSimView() {
+      if (!canAccessSimulation(appState.currentUser)) {
+        return `
+          ${renderTopBar('ไม่มีสิทธิเข้าถึงหน้าสถานการณ์จำลอง')}
+          <main class="flex-1 flex items-center justify-center p-6">
+            <div class="cyber-card-glow rounded-2xl max-w-md w-full p-6 text-center space-y-4">
+              <div class="w-14 h-14 mx-auto rounded-full bg-red-500/20 border border-red-500/50 flex items-center justify-center text-red-400">
+                <i class="fa-solid fa-user-lock text-2xl"></i>
+              </div>
+              <h2 class="text-lg font-bold text-white">จำกัดสิทธิการเข้าถึง</h2>
+              <p class="text-sm text-slate-300">หน้าสถานการณ์จำลอง (Simulation Page) อนุญาตเฉพาะผู้ใช้ <strong class="text-cyan-300">atip</strong> เท่านั้น</p>
+              <button onclick="appState.currentView='main'; appState.mainTab='dashboard'; render();" class="btn-cyber px-6 py-2 rounded-xl text-white text-sm font-medium">
+                กลับหน้า Dashboard
+              </button>
+            </div>
+          </main>
+          ${renderFooter()}
+        `;
+      }
+
       const streets = ['ทั้งหมด', ...new Set(db.lamps.map(l => l.street))];
       const q = appState.simSearch.toLowerCase();
       const filtered = db.lamps.filter(l => {
@@ -3037,4 +3064,3 @@
   </script>
 </body>
 </html>
-```[cite: 1, 2, 3]
