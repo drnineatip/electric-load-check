@@ -1564,17 +1564,6 @@
       `;
     }
 
-    function openIssueModuleForLamp(lampCode) {
-      appState.selectedLampCode = lampCode;
-      appState.currentView = 'issue';
-      appState.issueTab = 'report';
-      appState.selectedOutsourceIds = [];
-      appState.showEmailDispatch = false;
-      const lamp = db.lamps.find(l => l.lampCode === lampCode);
-      appState.issueDescription = lamp ? `โคมไฟฟ้า ${lamp.lampCode} (${lamp.street}) สถานะ: ${lamp.lampStatus} / Sensor: ${lamp.sensorStatus}` : '';
-      render();
-    }
-
     /* ----- MENU 5: สร้างรายงาน ----- */
     function renderReportsTab() {
       const rc = appState.reportLampChecks;
@@ -2164,6 +2153,324 @@
       initSmartLightingDrafts();
       showToast('ยกเลิกการแก้ไขชั่วคราวแล้ว', 'info');
       render();
+    }
+
+    /*************************************************************************
+     * ISSUE REPORTING MODULE (เมนู แจ้งงาน / หน้า: แจ้งปัญหา)
+     *************************************************************************/
+    function openIssueModuleForLamp(lampCode) {
+      appState.selectedLampCode = lampCode;
+      appState.currentView = 'issue';
+      appState.issueTab = 'report';
+      appState.mobileMenuOpen = false;
+      appState.selectedOutsourceIds = [];
+      appState.showEmailDispatch = false;
+      const lamp = db.lamps.find(l => l.lampCode === lampCode);
+      appState.issueDescription = lamp
+        ? `โคมไฟฟ้า ${lamp.lampCode} (${lamp.street}) สถานะ: ${lamp.lampStatus} / Sensor: ${lamp.sensorStatus}`
+        : '';
+      render();
+    }
+
+    function renderIssueView() {
+      const lamp = db.lamps.find(l => l.lampCode === appState.selectedLampCode) || db.lamps[0];
+      return `
+        ${renderTopBar('ระบบแจ้งปัญหาและติดตามการแก้ไขงาน')}
+        <div class="flex-1 flex relative">
+          <aside class="${appState.mobileMenuOpen ? 'fixed inset-y-0 left-0 z-50 block' : 'hidden'} lg:block w-64 shrink-0 bg-[#07102e]/95 border-r border-cyan-500/20 no-print">
+            <div class="p-4 flex items-center justify-between lg:hidden border-b border-cyan-500/20">
+              <span class="text-cyan-300 font-semibold">เมนูแจ้งงาน</span>
+              <button onclick="toggleMobileMenu()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <nav class="p-3 space-y-1">
+              <button onclick="appState.issueTab='report'; appState.mobileMenuOpen=false; render();" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 ${appState.issueTab === 'report' ? 'active' : 'text-slate-300'}">
+                <i class="fa-solid fa-bullhorn w-5 text-center"></i><span>แจ้งปัญหาการทำงาน</span>
+              </button>
+              <button onclick="appState.issueTab='status'; appState.mobileMenuOpen=false; render();" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 ${appState.issueTab === 'status' ? 'active' : 'text-slate-300'}">
+                <i class="fa-solid fa-clipboard-check w-5 text-center"></i><span>ตรวจสอบสถานะการดำเนินการแก้ไข</span>
+              </button>
+              <div class="my-2 border-t border-cyan-500/20"></div>
+              <button onclick="appState.currentView='main'; appState.mainTab='detail'; appState.mobileMenuOpen=false; render();" class="nav-item w-full text-left px-3.5 py-3 rounded-xl text-sm flex items-center gap-3 text-cyan-300">
+                <i class="fa-solid fa-arrow-left w-5 text-center"></i><span>กลับหน้าข้อมูลโคมไฟฟ้า</span>
+              </button>
+            </nav>
+          </aside>
+
+          <main class="flex-1 p-4 sm:p-6 overflow-x-hidden">
+            ${appState.issueTab === 'report' ? renderIssueReportTab(lamp) : renderIssueStatusTab()}
+          </main>
+        </div>
+        ${renderFooter()}
+      `;
+    }
+
+    function renderIssueReportTab(lamp) {
+      const activeProviders = db.outsources.filter(o => o.status !== 'ลบ');
+      return `
+        <div class="space-y-5">
+          <h2 class="text-xl sm:text-2xl font-bold text-white"><i class="fa-solid fa-bullhorn text-orange-400 mr-2"></i>แจ้งปัญหาการทำงาน</h2>
+
+          <div class="cyber-card rounded-2xl p-5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div><span class="text-slate-400">รหัสโคมไฟฟ้า:</span> <strong class="text-cyan-300">${lamp.lampCode}</strong> (${lamp.sensorCode})</div>
+              <div><span class="text-slate-400">สถานที่ติดตั้ง:</span> <strong class="text-white">${lamp.street}</strong></div>
+            </div>
+            <div>
+              <label class="block text-xs text-cyan-200 mb-1">รายละเอียดปัญหา:</label>
+              <textarea id="issue-desc-input" rows="2" oninput="appState.issueDescription=this.value" class="cyber-input w-full px-3.5 py-2 rounded-xl text-sm">${appState.issueDescription}</textarea>
+            </div>
+          </div>
+
+          <div class="cyber-card rounded-2xl overflow-hidden">
+            <div class="p-4 border-b border-cyan-500/20">
+              <h3 class="text-sm font-semibold text-cyan-300">เลือกผู้ให้บริการ (Outsource)</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs uppercase bg-indigo-950/90 text-cyan-300 border-b border-cyan-500/30">
+                  <tr>
+                    <th class="px-4 py-3 text-center">ลำดับ</th>
+                    <th class="px-4 py-3">บริษัท</th>
+                    <th class="px-4 py-3">ที่ตั้ง</th>
+                    <th class="px-4 py-3">หน้าที่ความรับผิดชอบ</th>
+                    <th class="px-4 py-3">พื้นที่รับผิดชอบ 1</th>
+                    <th class="px-4 py-3">พื้นที่รับผิดชอบ 2</th>
+                    <th class="px-4 py-3 text-center">เลือก</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-cyan-500/15">
+                  ${activeProviders.map((p, idx) => `
+                    <tr class="hover:bg-cyan-500/10">
+                      <td class="px-4 py-3 text-center text-slate-300">${idx + 1}</td>
+                      <td class="px-4 py-3 font-semibold text-white">${p.company}</td>
+                      <td class="px-4 py-3 text-slate-300">${p.location}</td>
+                      <td class="px-4 py-3 text-cyan-300">${p.responsibility}</td>
+                      <td class="px-4 py-3 text-slate-300">${p.area1 || '-'}</td>
+                      <td class="px-4 py-3 text-slate-300">${p.area2 || '-'}</td>
+                      <td class="px-4 py-3 text-center">
+                        <input type="checkbox" ${appState.selectedOutsourceIds.includes(p.id) ? 'checked' : ''}
+                          onchange="toggleOutsourceSelect(${p.id}, this.checked)" class="w-4 h-4 accent-cyan-400 cursor-pointer" />
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <button onclick="confirmSelectProvider()" class="btn-cyber px-6 py-2.5 rounded-xl text-white font-medium text-sm">ตกลง</button>
+            <button onclick="appState.currentView='main'; appState.mainTab='detail'; render();" class="btn-cyber-outline px-6 py-2.5 rounded-xl font-medium text-sm">ยกเลิก</button>
+          </div>
+
+          ${appState.showEmailDispatch ? `
+            <div class="cyber-card-glow rounded-2xl p-5 max-w-xl space-y-3">
+              <h4 class="text-sm font-semibold text-cyan-300"><i class="fa-solid fa-envelope mr-2"></i>ส่งใบแจ้งงานไปยังผู้ให้บริการ</h4>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <div class="flex-1">
+                  <label class="block text-xs text-slate-300 mb-1">e-mail address:</label>
+                  <input id="issue-email-field" type="email" value="${appState.issueEmailInput}" placeholder="ระบุ e-mail address ของผู้ให้บริการ" class="cyber-input w-full px-3.5 py-2 rounded-xl text-sm" />
+                </div>
+                <div class="flex items-end">
+                  <button onclick="sendIssueEmail()" class="btn-cyber px-6 py-2 rounded-xl text-white font-semibold text-sm h-[38px]">Send</button>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function toggleOutsourceSelect(id, checked) {
+      if (checked) {
+        if (!appState.selectedOutsourceIds.includes(id)) appState.selectedOutsourceIds.push(id);
+        showToast('ยืนยันการเลือก', 'success');
+      } else {
+        appState.selectedOutsourceIds = appState.selectedOutsourceIds.filter(x => x !== id);
+      }
+      const first = db.outsources.find(o => o.id === appState.selectedOutsourceIds[0]);
+      appState.issueEmailInput = first ? (first.email || 'service@provider.co.th') : '';
+    }
+
+    function confirmSelectProvider() {
+      if (appState.selectedOutsourceIds.length === 0) {
+        showToast('กรุณาเลือกผู้ให้บริการอย่างน้อย 1 ราย', 'warning');
+        return;
+      }
+      appState.showEmailDispatch = true;
+      render();
+    }
+
+    function sendIssueEmail() {
+      const email = document.getElementById('issue-email-field').value.trim();
+      if (!email) {
+        showToast('กรุณาระบุ e-mail address', 'warning');
+        return;
+      }
+      const providers = db.outsources.filter(o => appState.selectedOutsourceIds.includes(o.id)).map(o => o.company).join(', ');
+      const nextNum = String(db.tickets.length + 1).padStart(3, '0');
+      const today = new Date().toISOString().slice(0, 10);
+      db.tickets.unshift({
+        id: `JOB-2026-${nextNum}`,
+        lampId: appState.selectedLampCode,
+        date: today,
+        dueDate: '2026-12-15',
+        overdue: false,
+        status: 'กำลังดำเนินการ',
+        detail: appState.issueDescription || `แจ้งซ่อมโคมไฟฟ้า ${appState.selectedLampCode}`,
+        provider: providers,
+        email,
+        inspector: '',
+        score: '',
+        notes: 'ส่งใบแจ้งงานผ่านระบบอีเมลเรียบร้อยแล้ว รอผู้รับจ้างเข้าพื้นที่',
+        uploadedImage: ''
+      });
+      saveDB();
+      appState.showEmailDispatch = false;
+      appState.selectedOutsourceIds = [];
+      showToast('ส่งข้อมูลสำเร็จ', 'success');
+      appState.issueTab = 'status';
+      render();
+    }
+
+    function renderIssueStatusTab() {
+      return `
+        <div class="space-y-4">
+          <h2 class="text-xl sm:text-2xl font-bold text-white"><i class="fa-solid fa-clipboard-check text-cyan-400 mr-2"></i>ตรวจสอบสถานะการดำเนินการแก้ไข</h2>
+          <div class="cyber-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs uppercase bg-indigo-950/90 text-cyan-300 border-b border-cyan-500/30">
+                  <tr>
+                    <th class="px-4 py-3">เลขที่งาน</th>
+                    <th class="px-4 py-3">วันแจ้งงาน</th>
+                    <th class="px-4 py-3">สถานะการดำเนินงาน</th>
+                    <th class="px-4 py-3">รายละเอียดปัญหา</th>
+                    <th class="px-4 py-3">ผู้ดำเนินงาน</th>
+                    <th class="px-4 py-3 text-center">ดูภาพ</th>
+                    <th class="px-4 py-3 text-center">ปิดงาน</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-cyan-500/15">
+                  ${db.tickets.map(t => `
+                    <tr class="hover:bg-cyan-500/10">
+                      <td class="px-4 py-3 font-semibold text-white">${t.id}</td>
+                      <td class="px-4 py-3 text-slate-300">${t.date}</td>
+                      <td class="px-4 py-3">
+                        ${t.overdue && t.status !== 'เรียบร้อย'
+                          ? `<span class="text-red-400 font-bold">${t.status} (เลยกำหนด)</span>`
+                          : t.status === 'เรียบร้อย'
+                            ? `<span class="text-emerald-400 font-semibold">${t.status} ${t.score ? '(คะแนน ' + t.score + ')' : ''}</span>`
+                            : `<span class="text-amber-300 font-medium">${t.status}</span>`}
+                      </td>
+                      <td class="px-4 py-3 text-slate-300 max-w-xs">${t.detail}</td>
+                      <td class="px-4 py-3 text-cyan-300">${t.provider}</td>
+                      <td class="px-4 py-3 text-center">
+                        <button onclick="openWorkPhotoModal('${t.id}')" class="btn-cyber-outline px-3 py-1.5 rounded-lg text-xs">ดูภาพ</button>
+                      </td>
+                      <td class="px-4 py-3 text-center">
+                        ${t.status === 'เรียบร้อย'
+                          ? `<span class="text-xs text-emerald-400"><i class="fa-solid fa-check-double mr-1"></i>ปิดงานแล้ว</span>`
+                          : `<button onclick="openCloseJobModal('${t.id}')" class="btn-cyber px-3 py-1.5 rounded-lg text-xs text-white">ปิดงาน</button>`}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openWorkPhotoModal(ticketId) {
+      const t = db.tickets.find(x => x.id === ticketId);
+      if (!t) return;
+      openModal(`
+        <div class="cyber-card-glow rounded-2xl max-w-2xl w-full p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-cyan-500/20 pb-3">
+            <h3 class="text-lg font-bold text-cyan-300"><i class="fa-solid fa-images mr-2"></i>แสดงภาพการทำงาน (${t.id})</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-slate-950/70 border border-cyan-500/25 rounded-xl p-4 text-center">
+              <div class="text-xs text-amber-300 font-semibold mb-2">ภาพก่อนดำเนินการ (Before)</div>
+              <img src="https://placehold.co/400x240/0b163d/00e5ff?text=Before+${encodeURIComponent(t.lampId)}" alt="Before" class="w-full h-40 object-cover rounded-lg mb-2" />
+              <div class="text-[11px] text-slate-400">วันที่แจ้ง: ${t.date}</div>
+            </div>
+            <div class="bg-slate-950/70 border border-emerald-500/25 rounded-xl p-4 text-center">
+              <div class="text-xs text-emerald-300 font-semibold mb-2">ภาพหลังดำเนินการ (After)</div>
+              <img id="work-after-preview" src="${t.uploadedImage || 'https://placehold.co/400x240/064e3b/34d399?text=After+' + encodeURIComponent(t.lampId)}" alt="After" class="w-full h-40 object-cover rounded-lg mb-2" />
+              <div class="text-[11px] text-slate-400">ผู้ดำเนินงาน: ${t.provider}</div>
+            </div>
+          </div>
+          <div class="text-sm text-slate-300 bg-indigo-950/50 p-3 rounded-xl border border-cyan-500/20">
+            <strong class="text-cyan-300">บันทึกช่าง:</strong> ${t.notes}
+          </div>
+          <div class="flex justify-end">
+            <button onclick="closeModal()" class="btn-cyber px-6 py-2 rounded-xl text-white text-sm">ปิดหน้าต่าง</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openCloseJobModal(ticketId) {
+      const t = db.tickets.find(x => x.id === ticketId);
+      if (!t) return;
+      openModal(`
+        <div class="cyber-card-glow rounded-2xl max-w-md w-full p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-cyan-500/20 pb-3">
+            <h3 class="text-lg font-bold text-cyan-300"><i class="fa-solid fa-clipboard-check mr-2"></i>ปิดงาน (${t.id})</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+          </div>
+          <div>
+            <label class="block text-sm text-cyan-200 mb-1.5">เจ้าหน้าที่</label>
+            <select id="close-job-inspector" class="cyber-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+              ${db.users.map(u => `<option value="${u.firstName} ${u.lastName}">${u.firstName} ${u.lastName} (${u.department})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm text-cyan-200 mb-2">คะแนน</label>
+            <div class="flex items-center justify-between bg-slate-950/60 p-3 rounded-xl border border-cyan-500/20">
+              ${['10', '7', '5', '3', '1'].map((sc, i) => `
+                <label class="inline-flex items-center gap-1.5 text-sm cursor-pointer">
+                  <input type="checkbox" name="job-score" value="${sc}" ${i === 0 ? 'checked' : ''}
+                    onchange="document.querySelectorAll('input[name=job-score]').forEach(el => { if(el!==this) el.checked=false; })"
+                    class="w-4 h-4 accent-cyan-400" /> ${sc}
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="confirmCloseJob('${t.id}')" class="btn-cyber px-6 py-2 rounded-xl text-white text-sm font-medium">ปิดงาน</button>
+            <button onclick="closeModal()" class="btn-cyber-outline px-5 py-2 rounded-xl text-sm">ยกเลิก</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmCloseJob(ticketId) {
+      const inspector = document.getElementById('close-job-inspector').value;
+      const checked = document.querySelector('input[name="job-score"]:checked');
+      const score = checked ? checked.value : '10';
+      showConfirmModal({
+        title: 'ยืนยันการปิดงาน',
+        message: `ยืนยันการปิดงานเลขที่ ${ticketId} โดยเจ้าหน้าที่ ${inspector} (คะแนน ${score})`,
+        confirmText: 'OK',
+        cancelText: 'Cancel',
+        onConfirm: () => {
+          const t = db.tickets.find(x => x.id === ticketId);
+          if (t) {
+            t.status = 'เรียบร้อย';
+            t.overdue = false;
+            t.inspector = inspector;
+            t.score = score;
+            saveDB();
+          }
+          showToast(`ปิดงาน ${ticketId} เรียบร้อยแล้ว`, 'success');
+          render();
+        }
+      });
     }
 
     /*************************************************************************
